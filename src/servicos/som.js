@@ -27,25 +27,86 @@ export function guardarSom(ligado) {
   localStorage.setItem(CHAVE, ligado ? 'ligado' : 'mudo')
 }
 
-function garantirContexto() {
+function obterContexto() {
   const Contexto = window.AudioContext || window.webkitAudioContext
 
   if (!Contexto) return null
 
   if (!contexto) contexto = new Contexto()
 
-  // Ficou suspenso (aba em segundo plano, política do navegador): retoma.
-  if (contexto.state === 'suspended') contexto.resume().catch(() => {})
-
   return contexto
 }
 
-/** Chamada no primeiro gesto do usuário, só para destravar o áudio. */
-export function prepararSom() {
+/*
+ * Buffer mudo de uma amostra. Parece inútil, mas é o que realmente abre a
+ * sessão de áudio em alguns Androids: sem ele o contexto fica "running" e
+ * nenhum som sai. Custa nada e é tocado só no gesto do usuário.
+ */
+function abrirSessaoDeAudio(ctx) {
   try {
-    garantirContexto()
+    const fonte = ctx.createBufferSource()
+    fonte.buffer = ctx.createBuffer(1, 1, 22050)
+    fonte.connect(ctx.destination)
+    fonte.start(0)
   } catch {
-    // Sem Web Audio o painel continua funcionando, só sem som.
+    // Navegador sem buffer: o resto do caminho continua valendo.
+  }
+}
+
+/** O navegador já liberou o áudio? (contexto criado e tocando) */
+export function somDestravado() {
+  return Boolean(contexto && contexto.state === 'running')
+}
+
+/**
+ * Destrava o áudio. Devolve uma promessa com "ficou pronto?".
+ *
+ * Tem que ser chamada dentro de um gesto do usuário — é regra do navegador.
+ * Fora de um gesto (o sino tocando sozinho) o celular recusa a retomada, e aí
+ * quem resolve é a faixa "Toque para ativar o som" do painel.
+ */
+export function prepararSom() {
+  let ctx
+
+  try {
+    ctx = obterContexto()
+  } catch {
+    return Promise.resolve(false)
+  }
+
+  if (!ctx) return Promise.resolve(false)
+
+  abrirSessaoDeAudio(ctx)
+
+  if (ctx.state === 'running') return Promise.resolve(true)
+
+  return ctx.resume().then(
+    () => ctx.state === 'running',
+    () => false,
+  )
+}
+
+/*
+ * Retomada sem gesto, na hora do alerta. Pode falhar no celular; falhar aqui
+ * não quebra nada, só deixa o som para a próxima tentativa.
+ */
+function garantirContexto() {
+  const ctx = obterContexto()
+
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {})
+
+  return ctx
+}
+
+/* Vibração junto do sino: reforço para quem está com o volume baixo. */
+function vibrar(padrao) {
+  try {
+    // Sem gesto do usuário o Chrome bloqueia a vibração e ainda escreve erro no
+    // console. Esperar o primeiro toque evita esse barulho.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return
+    if (navigator.vibrate) navigator.vibrate(padrao)
+  } catch {
+    // Sem vibração (desktop, iPhone): o sino já avisa.
   }
 }
 
@@ -112,6 +173,7 @@ export function tocarSino() {
   if (!ctx) return
 
   agendarSino(ctx, ctx.currentTime + 0.02, 'teste')
+  vibrar(120)
 }
 
 /**
@@ -143,6 +205,10 @@ export function tocarAlerta({ vezes = 5, intervalo = 3.5 } = {}) {
   for (let i = 0; i < vezes; i += 1) {
     agendarSino(ctx, base + i * intervalo, 'alerta')
   }
+
+  // A vibração é uma só no começo da rajada: não dá para agendar no relógio do
+  // áudio, e um celular vibrando 5 vezes seguidas incomoda mais do que avisa.
+  vibrar([280, 140, 280])
 }
 
 /**
@@ -167,4 +233,8 @@ export function pararAlerta() {
 
     agendados.delete(registro)
   }
+
+  // A vibração também para: sem isto o celular continuava tremendo depois de o
+  // pedido ser aceito.
+  vibrar(0)
 }

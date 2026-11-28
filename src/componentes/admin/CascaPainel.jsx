@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../contextos/AuthContexto.jsx'
 import { lojas as servicoLojas } from '../../servicos/lojas.js'
-import { guardarSom, pararAlerta, prepararSom, somLigado, tocarAlerta, tocarSino } from '../../servicos/som.js'
+import { guardarSom, pararAlerta, prepararSom, somDestravado, somLigado, tocarAlerta, tocarSino } from '../../servicos/som.js'
 import { abrirCanalDaLoja, ehPedidoLocal } from '../../servicos/tempoReal.js'
 import './CascaPainel.css'
 
@@ -247,31 +247,76 @@ export default function CascaPainel() {
   const [linkCopiado, setLinkCopiado] = useState(false)
 
   const localizacao = useLocation()
-  // Histórico é a mesma área: o sino não precisa tocar com o lojista olhando o
-  // quadro. Mas só quando ele está olhando de fato — com a aba escondida ele
-  // pode estar no cardápio ou no WhatsApp, e aí o aviso sonoro é o único.
+  // Fora da tela de pedidos o aviso vira pop-up; dentro dela o pedido já
+  // aparece no quadro, e o pop-up só atrapalharia. O SOM, porém, toca em toda
+  // tela: é justamente no quadro que o painel fica aberto o dia inteiro.
   const estaNaTelaDePedidos = localizacao.pathname.startsWith('/admin/pedidos')
-  const [abaVisivel, setAbaVisivel] = useState(() => !document.hidden)
-  const silenciarNoQuadro = estaNaTelaDePedidos && abaVisivel
 
-  // Para o som e limpa o pendente quando o lojista está olhando o quadro.
+  /*
+   * O navegador só libera áudio depois de um toque na página. Enquanto não
+   * liberar, o painel mostra a faixa "Toque para ativar o som" — sem ela o
+   * lojista deixava o painel aberto e o sino simplesmente não tocava.
+   */
+  const [audioPronto, setAudioPronto] = useState(false)
+
   useEffect(() => {
-    if (!silenciarNoQuadro) return undefined
+    if (!daLoja) return undefined
 
-    pararSom()
-    setPedidoPendente(null)
-  }, [silenciarNoQuadro])
+    function conferir() {
+      setAudioPronto(somDestravado())
+    }
 
-  // A aba escondida continua valendo como "não está olhando": o sino toca.
+    conferir()
+
+    // O Android suspende o áudio quando o app sai da frente e não avisa:
+    // conferir de tempos em tempos é o que traz a faixa de volta. Curto o
+    // bastante para ela sumir logo depois do primeiro toque.
+    const timer = setInterval(conferir, 1500)
+
+    document.addEventListener('visibilitychange', conferir)
+
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', conferir)
+    }
+  }, [daLoja])
+
+  /*
+   * Tela acesa enquanto o painel está aberto. No celular, bloquear a tela
+   * congela a página: o canal para de consultar e o sino não toca. A trava só
+   * vale com a aba na frente — o navegador solta sozinho ao esconder.
+   */
   useEffect(() => {
+    if (!daLoja || !('wakeLock' in navigator)) return undefined
+
+    let trava = null
+
+    async function pedir() {
+      if (document.hidden || trava) return
+
+      try {
+        trava = await navigator.wakeLock.request('screen')
+        trava.addEventListener('release', () => {
+          trava = null
+        })
+      } catch {
+        // Bateria fraca ou política do navegador: segue sem a trava.
+      }
+    }
+
+    pedir()
+
     function aoTrocarVisibilidade() {
-      setAbaVisivel(!document.hidden)
+      if (!document.hidden) pedir()
     }
 
     document.addEventListener('visibilitychange', aoTrocarVisibilidade)
 
-    return () => document.removeEventListener('visibilitychange', aoTrocarVisibilidade)
-  }, [])
+    return () => {
+      document.removeEventListener('visibilitychange', aoTrocarVisibilidade)
+      trava?.release?.().catch(() => {})
+    }
+  }, [daLoja])
 
   /*
    * Endereço do cardápio público. O login só traz `lojaId`, não o slug — por
@@ -361,11 +406,13 @@ export default function CascaPainel() {
   /*
    * Rajada de alerta: 5 toques, um a cada 3,5 s (0 s a 14 s). Terminada a
    * rajada, espera a pausa e repete — o pedido continua sem dono.
-   * Sai do ar quando o pedido é atendido (pedidoPendente some), quando o som é
-   * desligado ou quando o usuário abre a tela de pedidos.
+   *
+   * Toca em qualquer tela do painel, inclusive no quadro de pedidos: é ali que
+   * o painel fica aberto o dia inteiro. Sai do ar quando o pedido é atendido
+   * (pedidoPendente some) ou quando o som é desligado.
    */
   useEffect(() => {
-    if (!pedidoPendente || silenciarNoQuadro || !som) {
+    if (!pedidoPendente || !som) {
       pararSom()
       return undefined
     }
@@ -381,7 +428,7 @@ export default function CascaPainel() {
     rajada()
 
     return () => pararSom()
-  }, [pedidoPendente, silenciarNoQuadro, som])
+  }, [pedidoPendente, som])
 
   // O recado do som some sozinho; se a casca sair antes, o timer morre junto.
   useEffect(() => () => clearTimeout(avisoSomTimer.current), [])
@@ -403,6 +450,9 @@ export default function CascaPainel() {
     if (!daLoja) return undefined
 
     function destravar() {
+      // Só destrava. Quem esconde a faixa é a conferência periódica: atualizar
+      // o estado aqui removeria o botão no pointerdown, antes do clique chegar
+      // nele — e o toque de confirmação nunca tocava.
       prepararSom()
     }
 
@@ -448,6 +498,13 @@ export default function CascaPainel() {
       )
 
       setNovos(pendentes.length)
+
+      // O sino toca enquanto o pedido está sem dono. Quando ele sai da fila
+      // (aceito, preparando, cancelado), o alerta para sozinho — o lojista não
+      // precisa fechar aviso nenhum.
+      setPedidoPendente((atual) =>
+        atual && !pendentes.some((pedido) => pedido._id === atual._id) ? null : atual,
+      )
 
       // Chegou pedido novo = id que não existia antes. Sem lista anterior
       // (primeira visita da sessão) tudo que já estava aberto é histórico.
@@ -511,11 +568,23 @@ export default function CascaPainel() {
 
     // Ligar o som sem nenhum retorno deixa a dúvida "funcionou?". Toca na hora.
     if (proximo) {
-      prepararSom()
+      prepararSom().then(setAudioPronto)
       tocarSino()
     }
 
     // Se já tem um pedido pendendo, o efeito do alerta retoma sozinho.
+  }
+
+  /*
+   * Toque na faixa "ativar som". É o gesto que o navegador exige para liberar
+   * o áudio; o sino toca junto como confirmação audível de que funcionou.
+   */
+  function ativarSom() {
+    prepararSom().then((pronto) => {
+      setAudioPronto(pronto)
+
+      if (pronto) tocarSino()
+    })
   }
 
   function sairAgora() {
@@ -705,9 +774,28 @@ export default function CascaPainel() {
         </nav>
       )}
 
-      {/* Pop-up de pedido novo: aparece em qualquer tela do painel e só some
-          quando o usuário abre a tela de pedidos ou fecha o aviso. */}
-      {pedidoPendente && (
+      {/*
+        * Faixa "ativar som": o navegador do celular só libera áudio depois de
+        * um toque na página. Sem este aviso o lojista deixava o painel aberto e
+        * o sino nunca tocava — e nada na tela dizia por quê.
+        */}
+      {daLoja && som && !audioPronto && (
+        <button className="casca__ativar-som" type="button" onClick={ativarSom}>
+          <span className="casca__ativar-som-icone" aria-hidden="true">
+            <Icone nome="sino" />
+          </span>
+
+          <span className="casca__ativar-som-texto">
+            <strong>Toque para ativar o som</strong>
+            <span>O navegador só libera o alerta de pedido depois de um toque.</span>
+          </span>
+        </button>
+      )}
+
+      {/* Pop-up de pedido novo: aparece fora da tela de pedidos, onde o pedido
+          ainda não está à vista. No quadro ele só atrapalharia — o som continua
+          tocando em toda tela. */}
+      {pedidoPendente && !estaNaTelaDePedidos && (
         <div className="casca__popup">
           <div className="casca__popup-card">
             <div className="casca__popup-titulo">
