@@ -247,10 +247,28 @@ export default function CascaPainel() {
   const [linkCopiado, setLinkCopiado] = useState(false)
 
   const localizacao = useLocation()
-  // Fora da tela de pedidos o aviso vira pop-up; dentro dela o pedido já
-  // aparece no quadro, e o pop-up só atrapalharia. O SOM, porém, toca em toda
-  // tela: é justamente no quadro que o painel fica aberto o dia inteiro.
+  /*
+   * O aviso vira pop-up fora da tela de pedidos. Dentro dela o pedido já
+   * aparece no quadro — mas só no desktop, onde as colunas cabem na tela. No
+   * celular a coluna "Novo" fica fora do campo de visão, e o pop-up é o único
+   * jeito de o lojista ver o pedido chegar.
+   */
   const estaNaTelaDePedidos = localizacao.pathname.startsWith('/admin/pedidos')
+  const [ehCelular, setEhCelular] = useState(
+    () => window.matchMedia('(max-width: 1024px)').matches,
+  )
+
+  useEffect(() => {
+    const consulta = window.matchMedia('(max-width: 1024px)')
+
+    function aoMudar(evento) {
+      setEhCelular(evento.matches)
+    }
+
+    consulta.addEventListener('change', aoMudar)
+
+    return () => consulta.removeEventListener('change', aoMudar)
+  }, [])
 
   /*
    * O navegador só libera áudio depois de um toque na página. Enquanto não
@@ -792,10 +810,9 @@ export default function CascaPainel() {
         </button>
       )}
 
-      {/* Pop-up de pedido novo: aparece fora da tela de pedidos, onde o pedido
-          ainda não está à vista. No quadro ele só atrapalharia — o som continua
-          tocando em toda tela. */}
-      {pedidoPendente && !estaNaTelaDePedidos && (
+      {/* Pop-up de pedido novo: aparece fora da tela de pedidos e também nela
+          quando é celular, onde a coluna "Novo" fica fora da tela. */}
+      {pedidoPendente && (!estaNaTelaDePedidos || ehCelular) && (
         <div className="casca__popup">
           <div className="casca__popup-card">
             <div className="casca__popup-titulo">
