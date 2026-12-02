@@ -9,6 +9,7 @@ import Configuracoes from '../paginas/admin/Configuracoes.jsx'
 import LayoutLoja from '../componentes/publico/LayoutLoja.jsx'
 import Cadastro from '../paginas/publico/Cadastro.jsx'
 import Landing from '../paginas/publico/Landing.jsx'
+import DesignSystem from '../paginas/DesignSystem.jsx'
 import CardapioLoja from '../paginas/publico/CardapioLoja.jsx'
 import Checkout from '../paginas/publico/Checkout.jsx'
 import AcompanharPedido from '../paginas/publico/AcompanharPedido.jsx'
@@ -31,6 +32,7 @@ export default function Rotas() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/status" element={<StatusSistema />} />
+      <Route path="/design-system" element={<DesignSystem />} />
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/admin/login" element={<Login />} />
 
