@@ -486,6 +486,163 @@
   color: #96690c;
 }
 
+/* ---------- Alertas no aparelho ---------- */
+
+.casca__alertas-caixa {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.casca__alertas {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--painel-borda);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--painel-texto);
+  font-family: var(--fonte);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.casca__alertas:hover {
+  border-color: var(--cor-destaque);
+  color: var(--cor-destaque);
+}
+
+.casca__alertas .casca__icone {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+
+/* Ponto de estado: âmbar = falta ativar, verde = ativo, vermelho = bloqueado. */
+.casca__alertas-ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #d99a12;
+  box-shadow: 0 0 0 3px rgba(217, 154, 18, 0.16);
+}
+
+.casca__alertas--ok .casca__alertas-ponto {
+  background: var(--cor-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-ok) 18%, transparent);
+}
+
+.casca__alertas--bloqueado .casca__alertas-ponto {
+  background: var(--cor-erro);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-erro) 18%, transparent);
+}
+
+.casca__alertas[aria-expanded='true'] {
+  border-color: var(--cor-destaque);
+  color: var(--cor-destaque);
+}
+
+.casca__alertas-painel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  width: min(330px, calc(100vw - 28px));
+  padding: 16px;
+  border: 1px solid var(--painel-borda);
+  border-radius: 14px;
+  background: var(--painel-superficie);
+  color: var(--painel-texto);
+  box-shadow: 0 24px 50px -26px rgba(16, 18, 32, 0.6);
+  animation: casca-aviso-som-entrar 0.14s ease-out;
+}
+
+.casca__alertas-titulo {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.casca__alertas-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.casca__alertas-lista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.casca__alertas-nome {
+  font-size: 12.5px;
+  color: var(--painel-fraco);
+}
+
+.casca__alertas-valor {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.casca__alertas-valor--ok {
+  color: var(--cor-ok);
+}
+
+.casca__alertas-valor--atencao {
+  color: #a97408;
+}
+
+.casca__alertas-valor--off {
+  color: var(--cor-erro);
+}
+
+.casca__alertas-acao {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cor-destaque);
+  color: #fff;
+  font-family: var(--fonte);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.casca__alertas-acao:hover {
+  filter: brightness(0.94);
+}
+
+.casca__alertas-acao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.casca__alertas-dica {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #a33a2a;
+}
+
+.casca__alertas-nota {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--painel-fraco);
+}
+
 /*
  * Recado do botão de som. Fica logo abaixo da barra de cima, some sozinho, e
  * existe porque o clique em "mudo" não faz barulho nenhum — sem ele, o
@@ -765,10 +922,19 @@
   }
 
   .casca__online {
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    font-size: 0;
+    background: transparent;
     color: #7fe0a8;
+  }
+
+  .casca__online::before {
+    width: 9px;
+    height: 9px;
   }
 
   .casca__online--fora {
@@ -793,6 +959,36 @@
 
   .casca__som--mudo {
     color: #82839a;
+  }
+
+  .casca__alertas {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffb27a;
+  }
+
+  .casca__alertas-texto {
+    display: none;
+  }
+
+  /* Ponto de estado no canto do botão, como a contagem do sino. */
+  .casca__alertas-ponto {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+  }
+
+  .casca__alertas-painel {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    top: calc(var(--faixa) + 62px);
+    width: auto;
   }
 
   .casca__sino-contagem {
@@ -859,11 +1055,6 @@
 }
 
 @media (max-width: 420px) {
-  .casca__online span,
-  .casca__online {
-    font-size: 9.5px;
-  }
-
   /* Cinco abas em tela estreita: rótulo menor para não cortar. */
   .casca__inferior .casca__item {
     font-size: 9.5px;

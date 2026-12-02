@@ -3,6 +3,12 @@ import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-do
 import { useAuth } from '../../contextos/AuthContexto.jsx'
 import { lojas as servicoLojas } from '../../servicos/lojas.js'
 import { guardarSom, pararAlerta, prepararSom, somDestravado, somLigado, tocarAlerta, tocarSino } from '../../servicos/som.js'
+import {
+  alertasSuportados,
+  ativarNotificacoes,
+  estadoDosAlertas,
+  testarNotificacao,
+} from '../../servicos/notificacoes.js'
 import { abrirCanalDaLoja, ehPedidoLocal } from '../../servicos/tempoReal.js'
 import './CascaPainel.css'
 
@@ -127,6 +133,15 @@ const ICONES = {
       <path d="M10 18.5a2 2 0 0 0 4 0" />
     </>
   ),
+  // Celular com ondas: alerta no aparelho. Diferente do sino do painel de
+  // propósito — dois sinos lado a lado confundem.
+  alerta: (
+    <>
+      <rect x="7.6" y="3" width="8.8" height="18" rx="2.2" />
+      <path d="M10.6 18.3h2.8" />
+      <path d="M4.4 8.4a5.2 5.2 0 0 0 0 7.2M19.6 8.4a5.2 5.2 0 0 1 0 7.2" />
+    </>
+  ),
   sair: (
     <>
       <path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8" />
@@ -225,7 +240,16 @@ export default function CascaPainel() {
   // Recado curto do botão de som. Sem ele, o primeiro clique só deixava o
   // ícone cinza — parecia que o som tinha quebrado, não que foi desligado.
   const [avisoSom, setAvisoSom] = useState('')
+  const [avisoTom, setAvisoTom] = useState('ok')
   const avisoSomTimer = useRef(null)
+  /*
+   * Estado das notificações do aparelho. O painel mostra isso à vista porque
+   * permissão negada é silenciosa: sem o aviso, o lojista acha que está tudo
+   * ligado e perde pedido no celular bloqueado.
+   */
+  const [alertas, setAlertas] = useState({ suportado: false, permissao: 'indisponivel', inscrito: false })
+  const [painelAlertas, setPainelAlertas] = useState(false)
+  const [alertasOcupado, setAlertasOcupado] = useState(false)
   // Tela cheia do quadro: esconde a moldura e deixa só o conteúdo.
   const [telaCheia, setTelaCheia] = useState(() => lerTelaCheia())
   // Ids já conhecidos. Serve para o sino não tocar de novo a cada consulta:
@@ -298,6 +322,56 @@ export default function CascaPainel() {
       document.removeEventListener('visibilitychange', conferir)
     }
   }, [daLoja])
+
+  /*
+   * Estado das notificações do aparelho. Confere na entrada e quando a aba
+   * volta a ficar visível: a permissão pode ter sido mudada nas configurações
+   * do navegador, e o ícone não pode continuar dizendo que está tudo certo.
+   */
+  useEffect(() => {
+    if (!daLoja) return undefined
+
+    let vivo = true
+
+    function conferir() {
+      if (!alertasSuportados()) return
+
+      estadoDosAlertas().then((estado) => {
+        if (vivo) setAlertas(estado)
+      })
+    }
+
+    conferir()
+
+    document.addEventListener('visibilitychange', conferir)
+
+    return () => {
+      vivo = false
+      document.removeEventListener('visibilitychange', conferir)
+    }
+  }, [daLoja])
+
+  // Painel de alertas fecha ao clicar fora ou com Esc: é um painel, não uma
+  // tela — prender o lojista ali seria pior que o aviso.
+  useEffect(() => {
+    if (!painelAlertas) return undefined
+
+    function fora(evento) {
+      if (!evento.target.closest?.('.casca__alertas-caixa')) setPainelAlertas(false)
+    }
+
+    function escapar(evento) {
+      if (evento.key === 'Escape') setPainelAlertas(false)
+    }
+
+    document.addEventListener('pointerdown', fora)
+    document.addEventListener('keydown', escapar)
+
+    return () => {
+      document.removeEventListener('pointerdown', fora)
+      document.removeEventListener('keydown', escapar)
+    }
+  }, [painelAlertas])
 
   /*
    * Tela acesa enquanto o painel está aberto. No celular, bloquear a tela
@@ -571,6 +645,14 @@ export default function CascaPainel() {
     navegar('/admin/pedidos')
   }
 
+  function avisar(texto, tom = 'ok') {
+    setAvisoSom(texto)
+    setAvisoTom(tom)
+
+    if (avisoSomTimer.current) clearTimeout(avisoSomTimer.current)
+    avisoSomTimer.current = setTimeout(() => setAvisoSom(''), 3200)
+  }
+
   function alternarSom() {
     const proximo = !som
 
@@ -579,10 +661,7 @@ export default function CascaPainel() {
 
     // O recado aparece nos dois sentidos: desligar precisa ser tão visível
     // quanto ligar, senão o lojista acha que o som quebrou.
-    setAvisoSom(proximo ? 'Som ligado' : 'Som desligado')
-
-    if (avisoSomTimer.current) clearTimeout(avisoSomTimer.current)
-    avisoSomTimer.current = setTimeout(() => setAvisoSom(''), 2600)
+    avisar(proximo ? 'Som ligado' : 'Som desligado', proximo ? 'ok' : 'mudo')
 
     // Ligar o som sem nenhum retorno deixa a dúvida "funcionou?". Toca na hora.
     if (proximo) {
@@ -591,6 +670,89 @@ export default function CascaPainel() {
     }
 
     // Se já tem um pedido pendendo, o efeito do alerta retoma sozinho.
+  }
+
+  /*
+   * Ativar alertas no aparelho: um clique resolve as duas coisas que o
+   * navegador exige — o gesto que libera o áudio e a permissão da notificação.
+   *
+   * Depois de ativado, o clique envia uma notificação de teste: é a única
+   * forma de o lojista ver com os próprios olhos que o caminho até o celular
+   * funciona, em vez de descobrir no primeiro pedido real.
+   */
+  async function alternarAlertas() {
+    // Tudo ativo: o botão vira o teste, então o painel fecha para a
+    // notificação aparecer sem nada por cima. Se o som ainda estiver travado
+    // neste aparelho, o clique primeiro destrava (o teste sem som não prova
+    // nada para quem está no salão).
+    if (alertas.inscrito && alertas.permissao === 'granted' && audioPronto) {
+      setPainelAlertas(false)
+
+      try {
+        let resultado = await testarNotificacao()
+
+        /*
+         * Nenhum aparelho inscrito quase sempre significa que a API perdeu a
+         * inscrição (banco limpo, chaves trocadas) — o navegador continua
+         * achando que está inscrito. Reenviar e repetir resolve sem que o
+         * lojista precise desativar e ativar.
+         */
+        if (!resultado.enviadas) {
+          await ativarNotificacoes()
+          resultado = await testarNotificacao()
+        }
+
+        avisar(
+          resultado.enviadas
+            ? 'Notificação de teste enviada'
+            : 'Nenhum aparelho inscrito para receber',
+          resultado.enviadas ? 'ok' : 'mudo',
+        )
+      } catch (erro) {
+        avisar(erro.message, 'mudo')
+      }
+
+      return
+    }
+
+    if (alertasOcupado) return
+
+    setAlertasOcupado(true)
+
+    try {
+      // Primeiro o áudio (tem que ser no gesto), depois a permissão.
+      const pronto = await prepararSom()
+      setAudioPronto(pronto)
+
+      if (pronto) tocarSino()
+
+      const resultado = await ativarNotificacoes()
+
+      if (resultado.ok) {
+        setPainelAlertas(false)
+
+        // A notificação de teste logo depois de ativar: é o que prova, na
+        // hora, que o caminho até o aparelho funciona.
+        const teste = await testarNotificacao().catch(() => null)
+
+        avisar(
+          teste?.enviadas
+            ? 'Alertas ativados — notificação de teste enviada'
+            : 'Alertas ativados neste aparelho',
+        )
+      } else if (resultado.motivo === 'bloqueado') {
+        avisar('Notificações bloqueadas no navegador', 'mudo')
+      } else if (resultado.motivo === 'recusado') {
+        avisar('Permissão de notificação não concedida', 'mudo')
+      } else {
+        avisar('Este navegador não aceita notificações', 'mudo')
+      }
+    } catch (erro) {
+      avisar(erro.message || 'Não foi possível ativar as notificações', 'mudo')
+    } finally {
+      setAlertasOcupado(false)
+      estadoDosAlertas().then(setAlertas).catch(() => {})
+    }
   }
 
   /*
@@ -742,7 +904,11 @@ export default function CascaPainel() {
 
           <div className="casca__topo-acoes">
             {daLoja && (
-              <span className={`casca__online ${online ? '' : 'casca__online--fora'}`}>
+              <span
+                className={`casca__online ${online ? '' : 'casca__online--fora'}`}
+                title={online ? 'Sistema online' : 'Sem conexão'}
+                aria-label={online ? 'Sistema online' : 'Sem conexão'}
+              >
                 {online ? 'Sistema online' : 'Sem conexão'}
               </span>
             )}
@@ -758,6 +924,106 @@ export default function CascaPainel() {
               >
                 <Icone nome={som ? 'som' : 'mudo'} />
               </button>
+            )}
+
+            {/*
+              * Alertas do aparelho. O sino só alcança a aba aberta; a
+              * notificação alcança o celular bloqueado. O botão mostra o estado
+              * atual e, no clique, resolve o que falta.
+              */}
+            {daLoja && alertas.suportado && (
+              <div className="casca__alertas-caixa">
+                <button
+                  className={`casca__alertas ${
+                    alertas.inscrito && alertas.permissao === 'granted'
+                      ? 'casca__alertas--ok'
+                      : alertas.permissao === 'denied'
+                        ? 'casca__alertas--bloqueado'
+                        : ''
+                  }`}
+                  type="button"
+                  onClick={() => setPainelAlertas((aberto) => !aberto)}
+                  aria-expanded={painelAlertas}
+                  aria-label="Alertas de pedido no aparelho"
+                  title="Alertas de pedido no aparelho"
+                >
+                  <Icone nome="alerta" />
+                  <span className="casca__alertas-texto">Alertas</span>
+                  <span className="casca__alertas-ponto" aria-hidden="true" />
+                </button>
+
+                {painelAlertas && (
+                  <div className="casca__alertas-painel" role="dialog" aria-label="Alertas de pedido">
+                    <p className="casca__alertas-titulo">Alertas de pedido</p>
+
+                    <ul className="casca__alertas-lista">
+                      <li>
+                        <span className="casca__alertas-nome">Som neste painel</span>
+                        <span
+                          className={`casca__alertas-valor ${
+                            som && audioPronto
+                              ? 'casca__alertas-valor--ok'
+                              : som
+                                ? 'casca__alertas-valor--atencao'
+                                : 'casca__alertas-valor--off'
+                          }`}
+                        >
+                          {som ? (audioPronto ? 'Liberado' : 'Bloqueado') : 'Desligado'}
+                        </span>
+                      </li>
+
+                      <li>
+                        <span className="casca__alertas-nome">Notificação no aparelho</span>
+                        <span
+                          className={`casca__alertas-valor ${
+                            alertas.permissao === 'denied'
+                              ? 'casca__alertas-valor--off'
+                              : alertas.inscrito && alertas.permissao === 'granted'
+                                ? 'casca__alertas-valor--ok'
+                                : 'casca__alertas-valor--atencao'
+                          }`}
+                        >
+                          {alertas.permissao === 'denied'
+                            ? 'Bloqueada'
+                            : alertas.inscrito && alertas.permissao === 'granted'
+                              ? 'Ativada'
+                              : 'Desligada'}
+                        </span>
+                      </li>
+                    </ul>
+
+                    {alertas.permissao === 'denied' ? (
+                      <p className="casca__alertas-dica">
+                        O navegador bloqueou as notificações deste site. Libere nas permissões do
+                        site para o aviso chegar com o celular bloqueado.
+                      </p>
+                    ) : alertas.inscrito && alertas.permissao === 'granted' && audioPronto ? (
+                      <button
+                        className="casca__alertas-acao"
+                        type="button"
+                        onClick={alternarAlertas}
+                        disabled={alertasOcupado}
+                      >
+                        {alertasOcupado ? 'Enviando…' : 'Enviar notificação de teste'}
+                      </button>
+                    ) : (
+                      <button
+                        className="casca__alertas-acao"
+                        type="button"
+                        onClick={alternarAlertas}
+                        disabled={alertasOcupado}
+                      >
+                        {alertasOcupado ? 'Ativando…' : 'Ativar alertas neste aparelho'}
+                      </button>
+                    )}
+
+                    <p className="casca__alertas-nota">
+                      A notificação avisa mesmo com o celular bloqueado. No iPhone, só com o site
+                      na Tela de Início.
+                    </p>
+                  </div>
+                )}
+              </div>
             )}
 
             <Link className="casca__sino" to="/admin/pedidos" aria-label="Pedidos novos">
@@ -851,9 +1117,12 @@ export default function CascaPainel() {
         </div>
       )}
 
-      {/* Recado do botão de som: confirma na tela que ele ligou ou desligou. */}
+      {/* Recado dos botões de alerta: confirma na tela o que mudou. */}
       {avisoSom && (
-        <div className={`casca__aviso-som ${som ? '' : 'casca__aviso-som--mudo'}`} role="status">
+        <div
+          className={`casca__aviso-som ${avisoTom === 'mudo' ? 'casca__aviso-som--mudo' : ''}`}
+          role="status"
+        >
           {avisoSom}
         </div>
       )}
