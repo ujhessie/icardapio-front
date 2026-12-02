@@ -21,14 +21,14 @@
   --esp-7: 48px;
 
   /*
-   * Tipografia: uma família por papel.
-   * - Inter: interface (texto, botão, formulário, tabela).
-   * - Fraunces: títulos (h1/h2) — é a serifada da casa.
+   * Tipografia: uma família por papel, nenhuma serifada.
+   * - Inter: interface e títulos (h1 sai no peso 650, não em outra família).
    * - JetBrains Mono: número, preço, tempo e código de pedido (coluna alinhada).
    * Os arquivos vêm de public/fontes (ver estilos/fontes.css).
    */
   --fonte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fonte-titulo: 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* Papel de título mantido como token: se um dia entrar uma display, muda aqui. */
+  --fonte-titulo: var(--fonte);
   --fonte-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   /* ---------- Painel (casca + dashboard) ----------

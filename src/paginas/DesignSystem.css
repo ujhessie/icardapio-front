@@ -155,10 +155,10 @@
 .ds-capa__titulo {
   margin-top: 14px;
   font-family: var(--fonte-titulo);
-  font-size: clamp(2.2rem, 5vw, 3.1rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
 }
 
 .ds-capa__texto {
@@ -223,8 +223,8 @@
   margin-top: 4px;
   font-family: var(--fonte-titulo);
   font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 650;
+  letter-spacing: -0.022em;
 }
 
 .ds-secao__descricao {

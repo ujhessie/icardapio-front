@@ -66,19 +66,11 @@ const STATUS = [
 const FAMILIAS = [
   {
     nome: 'Inter',
-    papel: 'Interface',
+    papel: 'Interface e título',
     token: '--fonte',
     amostra: 'Pedido #42 saiu para entrega',
-    detalhe: 'Corpo, botão, campo, tabela e rótulo. Peso 400 a 700.',
+    detalhe: 'Tudo no painel e no institucional. O h1 sai daqui também, no peso 650 com tracking fechado — a hierarquia vem do tamanho e do peso.',
     estilo: { fontFamily: 'var(--fonte)' },
-  },
-  {
-    nome: 'Fraunces',
-    papel: 'Título de página',
-    token: '--fonte-titulo',
-    amostra: 'Pedidos de hoje',
-    detalhe: 'Só o h1. É a serifada da casa; não desce para título de cartão.',
-    estilo: { fontFamily: 'var(--fonte-titulo)', fontSize: '30px', fontWeight: 600 },
   },
   {
     nome: 'JetBrains Mono',
@@ -107,7 +99,7 @@ const FAMILIAS = [
 ]
 
 const ESCALA = [
-  { papel: 'Título de página', valor: '26px / 600', fonte: 'Fraunces' },
+  { papel: 'Título de página', valor: '26px / 650', fonte: 'Inter' },
   { papel: 'Título de seção', valor: '16px / 600', fonte: 'Inter' },
   { papel: 'Corpo', valor: '14–16px / 400', fonte: 'Inter' },
   { papel: 'Apoio e ajuda', valor: '13px / 400', fonte: 'Inter' },
@@ -242,7 +234,7 @@ export default function DesignSystem() {
               </div>
               <div>
                 <dt>Famílias</dt>
-                <dd>5</dd>
+                <dd>4</dd>
               </div>
               <div>
                 <dt>Componentes</dt>
@@ -370,7 +362,7 @@ export default function DesignSystem() {
             id="tipografia"
             numero="03"
             titulo="Tipografia"
-            descricao="Cinco famílias, cada uma com um papel. Nenhuma entra por gosto: todas já estão em uso no sistema."
+            descricao="Quatro famílias, cada uma com um papel — e nenhuma serifada. Nenhuma entra por gosto: todas já estão em uso no sistema."
           >
             <ul className="ds-tipos">
               {FAMILIAS.map((familia) => (

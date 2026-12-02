@@ -28,15 +28,14 @@ p {
 }
 
 /*
- * Títulos de página falam na serifada da casa (Fraunces). Só o h1: os h2/h3 do
- * app são títulos de cartão e de seção pequena (15–16px), onde serifada vira
- * ruído. O peso desce um pouco porque a Fraunces tem mais contraste que a sans.
- * No cardápio público, as classes que já usam --loja-serif continuam serifadas.
+ * Títulos de página saem na mesma Inter do resto, só que no peso 650 e com o
+ * tracking fechado — a hierarquia vem do tamanho e do peso, não de trocar de
+ * família. Só o h1: h2/h3 do app são títulos de cartão e de seção pequena.
  */
 h1 {
   font-family: var(--fonte-titulo);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 650;
+  letter-spacing: -0.022em;
 }
 
 a {

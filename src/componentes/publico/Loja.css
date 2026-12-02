@@ -35,7 +35,7 @@
   --loja-coluna: calc(var(--loja-largura) + var(--loja-lateral) * 2);
 
   /*
-   * Tipografia própria do cardápio público (o painel segue Inter/Fraunces).
+   * Tipografia própria do cardápio público (o painel usa Inter em tudo).
    * - Anton: nome da loja, título de tela/seção e número de pedido. Peso único.
    * - Roboto Condensed: corpo, preço, botão, campo e rótulo.
    * Redefinir os tokens da casa aqui troca a fonte de todos os descendentes
