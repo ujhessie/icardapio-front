@@ -25,27 +25,27 @@ const SECOES = [
 ]
 
 const CORES_BASE = [
-  { nome: 'Fundo', token: '--cor-fundo', valor: '#f6f5f3', uso: 'Fundo de tela' },
+  { nome: 'Fundo', token: '--cor-fundo', valor: '#f6f3ec', uso: 'Fundo de tela' },
   { nome: 'Superfície', token: '--cor-superficie', valor: '#ffffff', uso: 'Cartão, campo, modal' },
-  { nome: 'Borda', token: '--cor-borda', valor: '#e2ded7', uso: 'Contorno e divisória' },
-  { nome: 'Texto', token: '--cor-texto', valor: '#1c1a18', uso: 'Texto principal' },
-  { nome: 'Texto fraco', token: '--cor-texto-fraco', valor: '#6b6560', uso: 'Apoio e rótulo' },
-  { nome: 'Destaque', token: '--cor-destaque', valor: '#e85d04', uso: 'Ação primária e marca' },
-  { nome: 'Sucesso', token: '--cor-ok', valor: '#2f7d4f', uso: 'Ligado, concluído' },
+  { nome: 'Borda', token: '--cor-borda', valor: '#e3e3df', uso: 'Contorno e divisória' },
+  { nome: 'Texto', token: '--cor-texto', valor: '#0b0b0b', uso: 'Texto principal' },
+  { nome: 'Texto fraco', token: '--cor-texto-fraco', valor: '#6e6e69', uso: 'Apoio e rótulo' },
+  { nome: 'Destaque', token: '--cor-destaque', valor: '#f4500a', uso: 'Ação primária e marca' },
+  { nome: 'Sucesso', token: '--cor-ok', valor: '#16a34a', uso: 'Ligado, concluído' },
   { nome: 'Alerta', token: '--cor-alerta', valor: '#8a6100', uso: 'Atenção, pendência' },
   { nome: 'Erro', token: '--cor-erro', valor: '#b4372c', uso: 'Falha e exclusão' },
-  { nome: 'Neutro', token: '--cor-neutro', valor: '#a19a92', uso: 'Desligado, pausado' },
+  { nome: 'Neutro', token: '--cor-neutro', valor: '#b4b4ae', uso: 'Desligado, pausado' },
 ]
 
 const CORES_PAINEL = [
-  { nome: 'Fundo', token: '--painel-fundo', valor: '#f4f5f9', uso: 'Tela do painel' },
+  { nome: 'Fundo', token: '--painel-fundo', valor: '#f6f3ec', uso: 'Tela do painel' },
   { nome: 'Superfície', token: '--painel-superficie', valor: '#ffffff', uso: 'Cartão do painel' },
-  { nome: 'Borda', token: '--painel-borda', valor: '#e5e7f0', uso: 'Divisória do painel' },
-  { nome: 'Texto', token: '--painel-texto', valor: '#14161f', uso: 'Texto do painel' },
-  { nome: 'Texto fraco', token: '--painel-fraco', valor: '#6f7484', uso: 'Apoio do painel' },
-  { nome: 'Lateral', token: '--painel-lateral', valor: '#131320', uso: 'Barra lateral' },
-  { nome: 'Lateral texto', token: '--painel-lateral-texto', valor: '#a9abbd', uso: 'Item da lateral' },
-  { nome: 'Roxo', token: '--painel-roxo', valor: '#6c4cf1', uso: 'Acento do painel' },
+  { nome: 'Borda', token: '--painel-borda', valor: '#e3e3df', uso: 'Divisória do painel' },
+  { nome: 'Texto', token: '--painel-texto', valor: '#0b0b0b', uso: 'Texto do painel' },
+  { nome: 'Texto fraco', token: '--painel-fraco', valor: '#6e6e69', uso: 'Apoio do painel' },
+  { nome: 'Lateral', token: '--painel-lateral', valor: '#0b0b0b', uso: 'Barra lateral' },
+  { nome: 'Lateral texto', token: '--painel-lateral-texto', valor: '#b4b4ae', uso: 'Item da lateral' },
+  { nome: 'Laranja', token: '--painel-laranja', valor: '#f4500a', uso: 'Acento do painel' },
 ]
 
 const CORES_PUBLICO = [
@@ -58,52 +58,33 @@ const CORES_PUBLICO = [
 ]
 
 const STATUS = [
-  { nome: 'Novo', fundo: '#fff0e6', texto: '#a8410a' },
-  { nome: 'Em andamento', fundo: '#eef2ff', texto: '#3b4ea8' },
-  { nome: 'Pronto', fundo: '#eaf7ef', texto: '#1f6b3f' },
+  { nome: 'Novo', fundo: 'rgba(37, 99, 235, 0.1)', texto: '#1d4ed8' },
+  { nome: 'Aceito', fundo: 'rgba(124, 58, 237, 0.1)', texto: '#6d28d9' },
+  { nome: 'Preparando', fundo: 'rgba(244, 80, 10, 0.1)', texto: '#c63e05' },
+  { nome: 'Pronto', fundo: 'rgba(22, 163, 74, 0.1)', texto: '#15803d' },
+  { nome: 'Saiu para entrega', fundo: 'rgba(13, 148, 136, 0.1)', texto: '#0f766e' },
+  { nome: 'Entregue', fundo: '#f3f3f1', texto: '#6e6e69' },
+  { nome: 'Cancelado', fundo: 'rgba(180, 55, 44, 0.1)', texto: '#b4372c' },
 ]
 
 const FAMILIAS = [
   {
-    nome: 'Inter',
-    papel: 'Interface e título',
+    nome: 'Poppins',
+    papel: 'Tudo: interface, título, número e público',
     token: '--fonte',
     amostra: 'Pedido #42 saiu para entrega',
-    detalhe: 'Tudo no painel e no institucional. O h1 sai daqui também, no peso 650 com tracking fechado — a hierarquia vem do tamanho e do peso.',
+    detalhe:
+      'Uma família só no sistema inteiro. Os pesos são 400, 500, 600 e 700; número, preço e contagem usam tabular-nums para alinhar em coluna.',
     estilo: { fontFamily: 'var(--fonte)' },
-  },
-  {
-    nome: 'JetBrains Mono',
-    papel: 'Número e código',
-    token: '--fonte-mono',
-    amostra: 'R$ 45,90 · 12 min · #A7K2',
-    detalhe: 'Preço, tempo, contagem, código de pedido. Coluna alinhada.',
-    estilo: { fontFamily: 'var(--fonte-mono)' },
-  },
-  {
-    nome: 'Anton',
-    papel: 'Display do público',
-    token: '--loja-display',
-    amostra: 'Pizza Calabresa',
-    detalhe: 'Landing e cardápio público. Nome da loja, seção e número do pedido.',
-    estilo: { fontFamily: "'Anton', 'Arial Narrow', Impact, sans-serif", fontSize: '32px' },
-  },
-  {
-    nome: 'Roboto Condensed',
-    papel: 'Corpo do público',
-    token: '--loja-condensada',
-    amostra: 'Entrega em até 40 minutos',
-    detalhe: 'Cardápio e landing: corpo, preço, botão e campo.',
-    estilo: { fontFamily: "'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif", fontSize: '22px' },
   },
 ]
 
 const ESCALA = [
-  { papel: 'Título de página', valor: '26px / 650', fonte: 'Inter' },
-  { papel: 'Título de seção', valor: '16px / 600', fonte: 'Inter' },
-  { papel: 'Corpo', valor: '14–16px / 400', fonte: 'Inter' },
-  { papel: 'Apoio e ajuda', valor: '13px / 400', fonte: 'Inter' },
-  { papel: 'Micro e etiqueta', valor: '11–12px / 500', fonte: 'JetBrains Mono' },
+  { papel: 'Título de página', valor: '26px / 600', fonte: 'Poppins' },
+  { papel: 'Título de seção', valor: '16px / 600', fonte: 'Poppins' },
+  { papel: 'Corpo', valor: '13–16px / 400', fonte: 'Poppins' },
+  { papel: 'Apoio e ajuda', valor: '11–12px / 400', fonte: 'Poppins' },
+  { papel: 'Micro e etiqueta', valor: '9–10px / 500', fonte: 'Poppins' },
 ]
 
 const ESPACOS = [4, 8, 12, 16, 24, 32, 48]
@@ -199,7 +180,7 @@ export default function DesignSystem() {
             iCardápio
           </Link>
           <p className="ds-lateral__nome">Design System</p>
-          <p className="ds-lateral__versao">v1.0 · 02/12/2026</p>
+          <p className="ds-lateral__versao">v2.0 · 11/12/2026</p>
         </div>
 
         <nav className="ds-nav" aria-label="Seções do design system">
@@ -220,7 +201,7 @@ export default function DesignSystem() {
       <main className="ds-conteudo">
         <div className="ds-faixa">
           <header className="ds-capa">
-            <p className="ds-capa__selo">Documento vivo · atualizado em 02/12/2026</p>
+            <p className="ds-capa__selo">Documento vivo · atualizado em 11/12/2026</p>
             <h1 className="ds-capa__titulo">Design System</h1>
             <p className="ds-capa__texto">
               Uma fonte só para cor, tipo, espaço e componentes do iCardápio. Tudo aqui saiu de
@@ -234,7 +215,7 @@ export default function DesignSystem() {
               </div>
               <div>
                 <dt>Famílias</dt>
-                <dd>4</dd>
+                <dd>1</dd>
               </div>
               <div>
                 <dt>Componentes</dt>
@@ -342,8 +323,8 @@ export default function DesignSystem() {
 
             <h3 className="ds-subtitulo">Status do pedido</h3>
             <p className="ds-apoio">
-              O status nunca aparece só por cor: sempre com o nome escrito. As três famílias
-              abaixo cobrem novo, em andamento e pronto.
+              O status nunca aparece só por cor: sempre com o nome escrito. Cada etapa do quadro
+              tem a sua família, do azul do pedido novo ao cinza do entregue.
             </p>
             <div className="ds-status">
               {STATUS.map((status) => (
@@ -362,7 +343,7 @@ export default function DesignSystem() {
             id="tipografia"
             numero="03"
             titulo="Tipografia"
-            descricao="Quatro famílias, cada uma com um papel — e nenhuma serifada. Nenhuma entra por gosto: todas já estão em uso no sistema."
+            descricao="Uma família só, do painel ao cardápio público. Nenhuma fonte entra por gosto: os quatro pesos da Poppins cobrem interface, título e número."
           >
             <ul className="ds-tipos">
               {FAMILIAS.map((familia) => (
@@ -704,8 +685,8 @@ export default function DesignSystem() {
           </Secao>
 
           <footer className="ds-rodape">
-            <span>iCardápio · Design System v1.0</span>
-            <span>Atualizado em 02/12/2026</span>
+            <span>iCardápio · Design System v2.0</span>
+            <span>Atualizado em 11/12/2026</span>
           </footer>
         </div>
       </main>

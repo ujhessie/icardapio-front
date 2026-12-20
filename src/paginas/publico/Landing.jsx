@@ -8,7 +8,7 @@ import './Landing.css'
  * o login do lojista. Sem imagem por enquanto — quando a arte do projeto
  * existir, ela entra como fundo aqui e o texto ganha contraste.
  *
- * Tipografia do público: Anton na manchete e Roboto Condensed no resto.
+ * Tipografia do público: Poppins na manchete e no resto — a mesma família do painel.
  */
 
 const NOTAS = [

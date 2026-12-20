@@ -1,17 +1,54 @@
 :root {
-  --cor-fundo: #f6f5f3;
-  --cor-superficie: #ffffff;
-  --cor-borda: #e2ded7;
-  --cor-texto: #1c1a18;
-  --cor-texto-fraco: #6b6560;
-  --cor-destaque: #e85d04;
-  --cor-ok: #2f7d4f;
+  /* ---------- Cor · base (design v2) ----------
+     Paleta do painel extraída do Figma. O público continua com a cor da loja,
+     mas herda destes tokens quando não define uma cor própria. */
+  --cor-branco: #ffffff;
+  --cor-preto: #0b0b0b;
+  --cor-preto-fraco: #6e6e69;
+  --cor-cinza-claro: #b4b4ae;
+  --cor-cinza-fundo: #f3f3f1;
+  --cor-borda: #e3e3df;
+  --cor-laranja: #f4500a;
+  --cor-laranja-escuro: #c63e05;
+  --cor-fundo-painel: #f6f3ec;
+  --cor-fundo-coluna: #ede8de;
+
+  /* Aliases antigos: o resto do app fala esta língua. */
+  --cor-fundo: var(--cor-fundo-painel);
+  --cor-superficie: var(--cor-branco);
+  --cor-texto: var(--cor-preto);
+  --cor-texto-fraco: var(--cor-preto-fraco);
+  --cor-destaque: var(--cor-laranja);
+  --cor-destaque-escuro: var(--cor-laranja-escuro);
+  --cor-ok: #16a34a;
   --cor-alerta: #8a6100;
   --cor-erro: #b4372c;
-  --cor-neutro: #a19a92;
+  --cor-neutro: var(--cor-cinza-claro);
 
-  --raio: 10px;
+  /* Etapas do pedido: cor própria para o lojista achar a coluna de longe. */
+  --fluxo-novo: #2563eb;
+  --fluxo-aceito: #d99a00;
+  --fluxo-preparando: #f4500a;
+  --fluxo-pronto: #16a34a;
+  --fluxo-saida: #0d9488;
+  --fluxo-entregue: #6e6e69;
+  --fluxo-cancelado: #b4372c;
 
+  /* ---------- Forma ---------- */
+  --raio-6: 6px;
+  --raio-8: 8px;
+  --raio-10: 10px;
+  --raio-12: 12px;
+  --raio-14: 14px;
+  --raio-22: 22px;
+  --raio-pilula: 999px;
+  --raio: var(--raio-10);
+  --raio-card: var(--raio-12);
+
+  --sombra-card: 0 1px 2px rgba(11, 11, 11, 0.04), 0 10px 24px -20px rgba(11, 11, 11, 0.25);
+  --sombra-flutuante: 0 24px 60px -24px rgba(11, 11, 11, 0.45);
+
+  /* ---------- Espaço ---------- */
   --esp-1: 4px;
   --esp-2: 8px;
   --esp-3: 12px;
@@ -19,29 +56,28 @@
   --esp-5: 24px;
   --esp-6: 32px;
   --esp-7: 48px;
+  --esp-8: 64px;
 
-  /*
-   * Tipografia: uma família por papel, nenhuma serifada.
-   * - Inter: interface e títulos (h1 sai no peso 650, não em outra família).
-   * - JetBrains Mono: número, preço, tempo e código de pedido (coluna alinhada).
-   * Os arquivos vêm de public/fontes (ver estilos/fontes.css).
-   */
-  --fonte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Papel de título mantido como token: se um dia entrar uma display, muda aqui. */
+  /* ---------- Tipografia ----------
+     Uma família só: Poppins. Pesos 400/500/600/700. Os números usam
+     `font-variant-numeric: tabular-nums` onde precisam alinhar em coluna. */
+  --fonte: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-titulo: var(--fonte);
-  --fonte-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --fonte-mono: var(--fonte);
+  --peso-regular: 400;
+  --peso-medio: 500;
+  --peso-semi: 600;
+  --peso-forte: 700;
 
-  /* ---------- Painel (casca + dashboard) ----------
-     O painel tem paleta própria: fundo frio, cartões brancos e boas sombras.
-     Fica separado do público, que segue a cor da loja. */
-  --painel-fundo: #f4f5f9;
-  --painel-superficie: #ffffff;
-  --painel-borda: #e5e7f0;
-  --painel-texto: #14161f;
-  --painel-fraco: #6f7484;
-  --painel-lateral: #131320;
-  --painel-lateral-texto: #a9abbd;
-  --painel-roxo: #6c4cf1;
-  --raio-card: 16px;
-  --sombra-card: 0 1px 2px rgba(20, 22, 31, 0.04), 0 12px 30px -22px rgba(20, 22, 31, 0.4);
+  /* ---------- Painel (casca + telas) ---------- */
+  --painel-fundo: var(--cor-fundo-painel);
+  --painel-superficie: var(--cor-branco);
+  --painel-borda: var(--cor-borda);
+  --painel-texto: var(--cor-preto);
+  --painel-fraco: var(--cor-preto-fraco);
+  --painel-lateral: var(--cor-preto);
+  --painel-lateral-texto: var(--cor-cinza-claro);
+  --painel-laranja: var(--cor-laranja);
+  --painel-roxo: var(--cor-laranja); /* alias legado */
+  --painel-lateral-largura: 260px;
 }

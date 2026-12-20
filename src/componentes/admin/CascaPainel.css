@@ -1,86 +1,17 @@
-/* Casca do painel: barra lateral no desktop, barra inferior no celular. */
+/* Casca do painel: lateral preta no desktop, barra inferior no celular.
+ *
+ * Design v2: fundo creme no conteúdo, lateral #0B0B0B, item ativo em laranja.
+ * A casca cuida só da moldura (marca, menu, alertas, usuário). O cabeçalho de
+ * cada tela mora na própria página.
+ */
 
 .casca {
-  /* Altura da faixa do cardápio: a barra de cima gruda logo abaixo dela. */
-  --faixa: 38px;
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  background: var(--painel-fundo);
-  color: var(--painel-texto);
-}
-
-/* ---------- Faixa do cardápio ---------- */
-
-/*
- * Fica acima da barra de cima e rola junto com ela: as duas são sticky, então
- * o endereço do cardápio acompanha o lojista em qualquer tela do painel.
- * Só existe para quem tem loja — o superadmin não vê.
- */
-.casca__faixa {
-  position: sticky;
-  top: 0;
-  z-index: 31;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  height: var(--faixa);
-  padding: 0 26px;
-  background: var(--painel-superficie);
-  border-bottom: 1px solid var(--painel-borda);
-  font-size: 12px;
-}
-
-.casca__faixa-rotulo {
-  flex: 0 0 auto;
-  font-weight: 600;
-  color: var(--painel-fraco);
-}
-
-.casca__faixa-url {
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  color: var(--painel-fraco);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.casca__faixa-copiar {
-  flex: 0 0 auto;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 11px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--painel-texto);
-  font-family: var(--fonte);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    border-color 0.14s ease,
-    color 0.14s ease;
-}
-
-.casca__faixa-copiar:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
-}
-
-.casca__faixa-copiar:focus-visible {
-  outline: 2px solid var(--cor-destaque);
-  outline-offset: 2px;
-}
-
-.casca__faixa-copiar .casca__icone {
-  width: 14px;
-  height: 14px;
+  align-items: stretch;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--cor-fundo-painel);
+  color: var(--cor-preto);
 }
 
 /* ---------- Barra lateral ---------- */
@@ -88,21 +19,24 @@
 .casca__lateral {
   position: sticky;
   top: 0;
-  height: 100vh;
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 20px 14px;
-  background: var(--painel-lateral);
-  color: var(--painel-lateral-texto);
+  width: var(--painel-lateral-largura);
+  height: 100vh;
+  height: 100dvh;
+  flex: none;
+  padding: 28px 22px 26px;
+  background: var(--cor-preto);
+  color: var(--cor-branco);
 }
 
 .casca__marca {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 2px 8px 0;
-  color: #fff;
+  gap: 14px;
+  color: var(--cor-branco);
+  text-decoration: none;
 }
 
 .casca__marca:hover {
@@ -110,1088 +44,853 @@
 }
 
 .casca__marca-icone {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, #ff8a3d, var(--cor-destaque));
-  color: #fff;
-  font-family: var(--fonte-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  box-shadow: 0 10px 20px -12px rgba(232, 93, 4, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--raio-10);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+  font-size: 24px;
+  font-weight: var(--peso-semi);
+  line-height: 1;
 }
 
 .casca__marca-texto {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  font-size: 16px;
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  gap: 0;
+  font-size: 24px;
+  font-weight: var(--peso-semi);
+  line-height: 31px;
+  letter-spacing: -0.03em;
 }
 
 .casca__marca-selo {
-  font-family: var(--fonte-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #ffb27a;
+  font-size: 13px;
+  font-weight: var(--peso-regular);
+  line-height: 18px;
+  letter-spacing: 0;
+  color: var(--cor-cinza-claro);
 }
+
+.casca__rotulo {
+  margin: 40px 0 14px;
+  padding-left: 14px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Menu ---------- */
 
 .casca__menu {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.casca__menu::-webkit-scrollbar {
+  display: none;
 }
 
 .casca__item {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--painel-lateral-texto);
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--raio-10);
+  background: transparent;
+  color: var(--cor-cinza-claro);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--peso-regular);
+  line-height: 21px;
+  text-align: left;
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .casca__item:hover {
   background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  color: var(--cor-branco);
   text-decoration: none;
 }
 
 .casca__item--ativo,
 .casca__item--ativo:hover {
-  background: var(--cor-destaque);
-  color: #fff;
-  box-shadow: 0 12px 22px -16px rgba(232, 93, 4, 0.95);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+  font-weight: var(--peso-medio);
 }
 
-/* Grupo com o filho aberto: só clareia o texto. Fundo aceso no pai faria
-   parecer que existem dois itens selecionados. */
+/* Grupo com o filho aberto: só clareia o texto. */
 .casca__item--secao {
-  color: #fff;
+  color: var(--cor-branco);
 }
 
-.casca__item--secao:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-
-/* Item que ainda não existe: aparece, mas não se disfarça de pronto. */.casca__item--breve {
-  opacity: 0.42;
-  cursor: not-allowed;
+.casca__item--breve {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .casca__item--breve:hover {
   background: transparent;
-  color: var(--painel-lateral-texto);
+  color: var(--cor-cinza-claro);
+}
+
+.casca__item-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.casca__icone {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.casca__contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 8px;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--cor-branco);
+  font-size: 12px;
+  font-weight: var(--peso-semi);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.casca__item--ativo .casca__contador {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.casca__seta {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  opacity: 0.7;
 }
 
 .casca__selo {
   margin-left: auto;
-  padding: 1px 5px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-family: var(--fonte-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.casca__icone {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-}
+/* ---------- Submenu ---------- */
 
-/* ---------- Submenu da lateral ---------- */
-
-/*
- * Grupo com filhos: "Pedidos" abre, "Todos os pedidos" é o subitem.
- *
- * O subitem herda um traço vertical que faz o papel de régua do grupo. Sem
- * ele o item solto parece irmão dos outros, e não filho de Pedidos.
- */
 .casca__submenu {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 3px 0 4px 20px;
-  padding-left: 13px;
-  border-left: 1px solid rgba(255, 255, 255, 0.13);
+  padding: 4px 0 6px;
 }
 
 .casca__subitem {
-  padding: 7px 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #9c9db2;
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 12px 0 66px;
+  border-radius: var(--raio-8);
+  color: var(--cor-preto-fraco);
+  font-size: 14px;
+  line-height: 21px;
   text-decoration: none;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .casca__subitem:hover {
   background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  color: var(--cor-branco);
   text-decoration: none;
 }
 
-/* Aceso em tom mais baixo que o pai, com um traço laranja na régua: aqui é
-   subpágina. Fundo laranja cheio competiria com o item de cima. */
 .casca__subitem--ativo,
 .casca__subitem--ativo:hover {
-  background: rgba(232, 93, 4, 0.16);
-  color: #fff;
-  box-shadow: inset 2px 0 0 var(--cor-destaque);
+  color: var(--cor-laranja);
+  background: transparent;
+  font-weight: var(--peso-medio);
 }
 
+/* ---------- Rodapé da lateral ---------- */
+
 .casca__lateral-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.casca__dock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.casca__dock-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-cinza-claro);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.casca__dock-botao:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cor-branco);
+}
+
+.casca__dock-botao--mudo {
+  color: var(--cor-preto-fraco);
+}
+
+.casca__dock-botao--ok {
+  color: #4ade80;
+}
+
+.casca__dock-botao--bloqueado {
+  color: #f87171;
+}
+
+.casca__dock-botao .casca__icone {
+  width: 20px;
+  height: 20px;
 }
 
 .casca__usuario {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 4px 4px 0;
+  gap: 12px;
+  min-width: 0;
 }
 
 .casca__avatar {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(160deg, #8b6cf6, #5638e8);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cor-branco);
+  font-size: 15px;
+  font-weight: var(--peso-semi);
 }
 
 .casca__usuario-texto {
   display: flex;
   flex-direction: column;
+  gap: 0;
   min-width: 0;
-  line-height: 1.25;
+  flex: 1;
 }
 
 .casca__usuario-texto strong {
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
   overflow: hidden;
+  color: var(--cor-branco);
+  font-size: 14px;
+  font-weight: var(--peso-medio);
+  line-height: 21px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .casca__usuario-texto span {
-  font-family: var(--fonte-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #82839a;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 18px;
 }
 
-.casca__sair-icone {
-  margin-left: auto;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
+.casca__sair {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--raio-8);
   background: transparent;
-  color: #82839a;
+  color: var(--cor-cinza-claro);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 18px;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.casca__sair-icone:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+.casca__sair:hover {
+  border-color: var(--cor-laranja);
+  color: var(--cor-branco);
 }
 
-/* ---------- Coluna do conteúdo ---------- */
-
-.casca__coluna {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.casca__topo {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 12px 26px;
-  background: var(--painel-superficie);
-  border-bottom: 1px solid var(--painel-borda);
-}
-
-/* Com a faixa do cardápio, a barra de cima gruda logo abaixo dela. */
-.casca--com-faixa .casca__topo {
-  top: var(--faixa);
-}
-
-.casca__topo-marca,
-.casca__avatar--topo {
-  display: none;
-}
-
-.casca__busca {
-  flex: 0 1 380px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #f1f2f7;
-  color: var(--painel-fraco);
-}
-
-.casca__busca input {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  font-size: 14px;
-  color: var(--painel-texto);
-}
-
-.casca__busca input:disabled {
-  cursor: not-allowed;
-}
-
-.casca__busca input:focus {
-  outline: none;
-}
-
-.casca__busca-selo {
-  font-family: var(--fonte-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding: 1px 6px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: #fff;
-}
-
-.casca__topo-acoes {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.casca__online {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--fonte-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--cor-ok);
-}
-
-.casca__online::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: currentColor;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-ok) 16%, transparent);
-}
-
-.casca__online--fora {
-  color: var(--cor-erro);
-}
-
-.casca__online--fora::before {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-erro) 16%, transparent);
-}
-
-.casca__sino {
-  position: relative;
-  flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--painel-texto);
-}
-
-.casca__sino:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
-}
-
-.casca__sino-contagem {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--painel-superficie);
-  border-radius: 999px;
-  background: var(--cor-erro);
-  color: #fff;
-  font-family: var(--fonte-mono);
-  font-size: 10px;
-}
-
-/* Botão do sino: liga/desliga o alerta sonoro. */
-.casca__som {
-  flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--cor-destaque);
-}
-
-.casca__som:hover {
-  border-color: var(--cor-destaque);
-}
-
-/* Mudo continua clicável, mas sem cara de ligado. */
-.casca__som--mudo {
-  border-color: #e9c98a;
-  background: #fff8ea;
-  color: #96690c;
-}
-
-/* ---------- Alertas no aparelho ---------- */
+/* ---------- Alertas (painel flutuante) ---------- */
 
 .casca__alertas-caixa {
   position: relative;
-  flex: 0 0 auto;
-}
-
-.casca__alertas {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 12px 0 10px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--painel-texto);
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.casca__alertas:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
-}
-
-.casca__alertas .casca__icone {
-  width: 19px;
-  height: 19px;
-  flex: 0 0 auto;
-}
-
-/* Ponto de estado: âmbar = falta ativar, verde = ativo, vermelho = bloqueado. */
-.casca__alertas-ponto {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #d99a12;
-  box-shadow: 0 0 0 3px rgba(217, 154, 18, 0.16);
-}
-
-.casca__alertas--ok .casca__alertas-ponto {
-  background: var(--cor-ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-ok) 18%, transparent);
-}
-
-.casca__alertas--bloqueado .casca__alertas-ponto {
-  background: var(--cor-erro);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-erro) 18%, transparent);
-}
-
-.casca__alertas[aria-expanded='true'] {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
 }
 
 .casca__alertas-painel {
   position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 70;
-  width: min(330px, calc(100vw - 28px));
+  bottom: calc(100% + 12px);
+  left: -12px;
+  z-index: 60;
+  width: 284px;
   padding: 16px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 14px;
-  background: var(--painel-superficie);
-  color: var(--painel-texto);
-  box-shadow: 0 24px 50px -26px rgba(16, 18, 32, 0.6);
-  animation: casca-aviso-som-entrar 0.14s ease-out;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  box-shadow: var(--sombra-flutuante);
 }
 
 .casca__alertas-titulo {
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 21px;
 }
 
 .casca__alertas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
 }
 
 .casca__alertas-lista li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .casca__alertas-nome {
-  font-size: 12.5px;
-  color: var(--painel-fraco);
+  font-size: 12px;
+  color: var(--cor-preto-fraco);
 }
 
 .casca__alertas-valor {
-  font-family: var(--fonte-mono);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: var(--peso-medio);
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza-fundo);
 }
 
 .casca__alertas-valor--ok {
-  color: var(--cor-ok);
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
 }
 
 .casca__alertas-valor--atencao {
-  color: #a97408;
+  background: rgba(244, 80, 10, 0.12);
+  color: var(--cor-laranja-escuro);
 }
 
 .casca__alertas-valor--off {
-  color: var(--cor-erro);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+}
+
+.casca__alertas-dica,
+.casca__alertas-nota {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--cor-preto-fraco);
 }
 
 .casca__alertas-acao {
   width: 100%;
-  margin-top: 14px;
+  margin-top: 12px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 10px;
-  background: var(--cor-destaque);
-  color: #fff;
-  font-family: var(--fonte);
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
+  border-radius: var(--raio-8);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
 }
 
-.casca__alertas-acao:hover {
-  filter: brightness(0.94);
+.casca__alertas-acao:hover:not(:disabled) {
+  background: var(--cor-laranja-escuro);
 }
 
 .casca__alertas-acao:disabled {
   opacity: 0.6;
-  cursor: default;
+  cursor: not-allowed;
 }
 
-.casca__alertas-dica {
-  margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #a33a2a;
+/* ---------- Conteúdo ---------- */
+
+.casca__coluna {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.casca__alertas-nota {
-  margin: 12px 0 0;
-  font-size: 11px;
-  line-height: 1.45;
-  color: var(--painel-fraco);
+.casca__conteudo {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-/*
- * Recado do botão de som. Fica logo abaixo da barra de cima, some sozinho, e
- * existe porque o clique em "mudo" não faz barulho nenhum — sem ele, o
- * lojista acha que o som quebrou em vez de ter sido desligado.
- */
-.casca__aviso-som {
+/* ---------- Tela cheia ---------- */
+
+.casca--cheia .casca__lateral {
+  display: none;
+}
+
+.casca__sair-cheia {
   position: fixed;
-  top: calc(var(--faixa) + 58px);
   right: 18px;
-  z-index: 60;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--painel-lateral);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
-  box-shadow: 0 10px 24px rgba(16, 18, 32, 0.22);
-  animation: casca-aviso-som-entrar 0.16s ease-out;
+  bottom: 18px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  box-shadow: var(--sombra-card);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
 }
 
-.casca__aviso-som--mudo {
-  background: #7a5410;
+.casca__sair-cheia svg {
+  width: 14px;
+  height: 14px;
 }
 
-@keyframes casca-aviso-som-entrar {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
+/* ---------- Ativar som ---------- */
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .casca__aviso-som {
-    animation: none;
-  }
-}
-
-/*
- * Faixa "Toque para ativar o som". Fica no rodapé, acima da barra inferior do
- * celular, porque é ali que o polegar alcança — e porque o topo já tem faixa,
- * barra e sino. Some sozinha assim que o navegador libera o áudio.
- */
 .casca__ativar-som {
   position: fixed;
   left: 50%;
-  bottom: 22px;
-  z-index: 55;
-  transform: translateX(-50%);
+  bottom: 18px;
+  z-index: 72;
   display: flex;
   align-items: center;
   gap: 12px;
-  width: min(440px, calc(100vw - 28px));
-  padding: 12px 16px;
-  border: 1px solid rgba(232, 93, 4, 0.55);
-  border-radius: 14px;
-  background: var(--painel-lateral);
-  color: #fff;
-  font-family: var(--fonte);
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 10px 16px 10px 10px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font: inherit;
+  box-shadow: var(--sombra-flutuante);
   text-align: left;
-  cursor: pointer;
-  box-shadow: 0 18px 40px -18px rgba(16, 18, 32, 0.75);
-  animation: casca-aviso-som-entrar 0.2s ease-out;
-}
-
-.casca__ativar-som:hover {
-  border-color: var(--cor-destaque);
-}
-
-.casca__ativar-som:focus-visible {
-  outline: 2px solid var(--cor-destaque);
-  outline-offset: 2px;
+  transform: translateX(-50%);
 }
 
 .casca__ativar-som-icone {
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: rgba(232, 93, 4, 0.2);
-  color: #ffb27a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cor-laranja);
+}
+
+.casca__ativar-som-icone .casca__icone {
+  width: 16px;
+  height: 16px;
 }
 
 .casca__ativar-som-texto {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  line-height: 1.3;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .casca__ativar-som-texto strong {
-  font-size: 13.5px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
 }
 
-.casca__ativar-som-texto span {
-  font-size: 11.5px;
-  color: #b9bacd;
+/* ---------- Aviso de som ---------- */
+
+.casca__aviso-som {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 95;
+  padding: 9px 16px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  box-shadow: var(--sombra-flutuante);
+  transform: translateX(-50%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .casca__ativar-som {
-    animation: none;
+.casca__aviso-som--mudo {
+  background: var(--cor-preto-fraco);
+}
+
+/* ---------- Pop-up de pedido novo ---------- */
+
+.casca__popup {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 92;
+  width: min(340px, calc(100vw - 32px));
+  animation: casca-popup-entra 0.25s ease both;
+}
+
+@keyframes casca-popup-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 
-.casca__sair {
-  display: inline-flex;
+.casca__popup-card {
+  padding: 16px;
+  border-radius: var(--raio-14);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  box-shadow: var(--sombra-flutuante);
+}
+
+.casca__popup-titulo {
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-laranja);
+}
+
+.casca__popup-dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.casca__popup-dados strong {
+  font-size: 20px;
+  font-weight: var(--peso-semi);
+}
+
+.casca__popup-dados span {
+  font-size: 13px;
+  color: var(--cor-cinza-claro);
+}
+
+.casca__popup-acoes {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  color: var(--painel-texto);
-  font-size: 13.5px;
-  font-weight: 550;
+  gap: 8px;
+  margin-top: 14px;
 }
 
-.casca__sair:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
+.casca__popup-fechar {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-cinza-claro);
 }
 
-.casca__conteudo {
+.casca__popup-ver {
   flex: 1;
-  min-width: 0;
+  height: 34px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-semi);
 }
+
+/* ---------- Celular / tablet ---------- */
 
 .casca__inferior {
   display: none;
 }
 
-/* ---------- Tela cheia do quadro ---------- */
-
-/* Sem lateral e sem topo, o conteudo ocupa a tela inteira. */
-.casca--cheia {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.casca--cheia .casca__lateral,
-.casca--cheia .casca__topo,
-.casca--cheia .casca__faixa,
-.casca--cheia .casca__inferior {
-  display: none;
-}
-
-/* Botao de saida: unico caminho de volta quando a casca esta escondida. */
-.casca__sair-cheia {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: var(--painel-superficie);
-  color: var(--painel-texto);
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(20, 22, 31, 0.05), 0 14px 30px -20px rgba(20, 22, 31, 0.6);
-}
-
-.casca__sair-cheia:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
-}
-
-.casca__sair-cheia svg {
-  width: 15px;
-  height: 15px;
-}
-
-/* ---------- Celular / tablet ---------- */
-
 @media (max-width: 1024px) {
-  .casca {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
-  }
-
-  /* Sem barra inferior na tela cheia: o espaco reservado a ela tambem sai. */
-  .casca--cheia {
-    padding-bottom: 0;
-  }
-
   .casca__lateral {
     display: none;
   }
 
-  .casca__topo {
-    gap: 10px;
-    padding: 10px 14px;
-    background: var(--painel-lateral);
-    border-bottom: 0;
-    color: #fff;
-  }
-
-  /*
-   * No celular a faixa veste a mesma cor da barra de cima: o topo vira um
-   * bloco só, em vez de duas tarjas de cores diferentes empilhadas.
-   */
-  .casca {
-    --faixa: 34px;
-  }
-
-  .casca__faixa {
-    padding: 0 14px;
-    background: var(--painel-lateral);
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .casca__faixa-rotulo,
-  .casca__faixa-url {
-    color: #b9bacd;
-  }
-
-  .casca__faixa-copiar {
-    height: 24px;
-    padding: 0 9px;
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.18);
-    color: #fff;
-  }
-
-  .casca__faixa-copiar:hover {
-    border-color: rgba(255, 255, 255, 0.34);
-    color: #fff;
-  }
-
-  .casca__topo-marca {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    color: #fff;
-  }
-
-  .casca__topo-marca:hover {
-    text-decoration: none;
-  }
-
-  .casca__topo-marca .casca__marca-icone {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    font-size: 11.5px;
-  }
-
-  .casca__busca,
-  .casca__sair {
-    display: none;
-  }
-
-  .casca__avatar--topo {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    font-size: 13px;
-  }
-
-  .casca__topo-acoes {
-    gap: 10px;
-  }
-
-  .casca__online {
-    width: 9px;
-    height: 9px;
-    padding: 0;
-    gap: 0;
-    overflow: hidden;
-    font-size: 0;
-    background: transparent;
-    color: #7fe0a8;
-  }
-
-  .casca__online::before {
-    width: 9px;
-    height: 9px;
-  }
-
-  .casca__online--fora {
-    color: #ff9d8a;
-  }
-
-  .casca__sino {
-    width: 34px;
-    height: 34px;
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #fff;
-  }
-
-  .casca__som {
-    width: 34px;
-    height: 34px;
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #ffb27a;
-  }
-
-  .casca__som--mudo {
-    color: #82839a;
-  }
-
-  .casca__alertas {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    justify-content: center;
-    gap: 0;
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #ffb27a;
-  }
-
-  .casca__alertas-texto {
-    display: none;
-  }
-
-  /* Ponto de estado no canto do botão, como a contagem do sino. */
-  .casca__alertas-ponto {
-    position: absolute;
-    top: -1px;
-    right: -1px;
-  }
-
-  .casca__alertas-painel {
-    position: fixed;
-    left: 14px;
-    right: 14px;
-    top: calc(var(--faixa) + 62px);
-    width: auto;
-  }
-
-  .casca__sino-contagem {
-    border-color: var(--painel-lateral);
+  .casca__conteudo {
+    padding-bottom: 88px;
   }
 
   .casca__inferior {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    z-index: 70;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    background: var(--painel-superficie);
-    border-top: 1px solid var(--painel-borda);
-    box-shadow: 0 -10px 26px -22px rgba(20, 22, 31, 0.6);
+    align-items: center;
+    justify-items: center;
+    height: 72px;
+    padding: 8px 6px;
+    border-radius: 18px;
+    background: var(--cor-preto);
+    box-shadow: 0 18px 40px -20px rgba(11, 11, 11, 0.7);
   }
 
   .casca__inferior .casca__item {
+    display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 5px 2px;
-    border-radius: 8px;
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--painel-fraco);
+    gap: 4px;
+    width: 100%;
+    max-width: 72px;
+    min-height: 56px;
+    padding: 6px 2px;
+    border-radius: var(--raio-12);
+    background: transparent;
+    color: var(--cor-preto-fraco);
+    font-size: 11.5px;
+    line-height: 14px;
   }
 
   .casca__inferior .casca__item:hover {
     background: transparent;
-    color: var(--painel-fraco);
+    color: var(--cor-cinza-claro);
   }
 
   .casca__inferior .casca__item--ativo,
   .casca__inferior .casca__item--ativo:hover {
     background: transparent;
-    color: var(--cor-destaque);
-    box-shadow: none;
+    color: var(--cor-laranja);
   }
 
   .casca__inferior .casca__icone {
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
   }
 
-  /* Acima da barra inferior: a faixa não pode cobrir o menu rápido. */
+  /* Ação principal no centro da barra: ocupa a altura útil do menu, laranja,
+     com 3px de borda vazada (mostra o fundo preto) ao redor do preenchimento. */
+  .casca__inferior .casca__item--novo {
+    position: relative;
+    z-index: 1;
+    width: 56px;
+    height: 56px;
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    background-color: var(--cor-laranja);
+    background-clip: padding-box;
+    color: var(--cor-branco);
+  }
+
+  .casca__inferior .casca__item--novo:hover {
+    background-color: var(--cor-laranja-escuro);
+    color: var(--cor-branco);
+  }
+
+  .casca__inferior .casca__item--novo .casca__icone {
+    width: 26px;
+    height: 26px;
+  }
+
+  .casca__item--mais {
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .casca__mais {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .casca__mais-fundo {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(11, 11, 11, 0.42);
+  }
+
+  .casca__mais-caixa {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0;
+    background: var(--cor-branco);
+    box-shadow: var(--sombra-flutuante);
+    animation: casca-mais-entra 0.2s ease both;
+  }
+
+  @keyframes casca-mais-entra {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+  }
+
+  .casca__mais-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 14px;
+    font-size: 18px;
+    font-weight: var(--peso-semi);
+  }
+
+  .casca__mais-fechar {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cor-cinza-fundo);
+    color: var(--cor-preto);
+    font-size: 13px;
+  }
+
+  .casca__mais-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--raio-10);
+    background: transparent;
+    color: var(--cor-preto);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .casca__mais-item:hover {
+    background: var(--cor-cinza-fundo);
+    text-decoration: none;
+  }
+
+  .casca__mais-item .casca__icone {
+    width: 18px;
+    height: 18px;
+    color: var(--cor-preto-fraco);
+  }
+
+  .casca__mais-item--sair {
+    margin-top: 6px;
+    border-top: 1px solid var(--cor-borda);
+    border-radius: 0;
+    color: var(--cor-erro);
+  }
+
+  .casca__popup {
+    bottom: 86px;
+  }
+
   .casca__ativar-som {
-    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    padding: 12px 14px;
+    border-radius: 16px;
+    transform: none;
   }
-}
 
-@media (max-width: 620px) {
-  /* Sem largura para rótulo e endereço juntos: o endereço fala por si. */
-  .casca__faixa-rotulo {
-    display: none;
-  }
-
-  .casca__faixa-url {
-    font-size: 10.5px;
+  .casca__sair-cheia {
+    bottom: 86px;
   }
 }
 
 @media (max-width: 420px) {
-  /* Cinco abas em tela estreita: rótulo menor para não cortar. */
+  .casca__inferior {
+    padding: 8px 4px;
+  }
+
   .casca__inferior .casca__item {
-    font-size: 9.5px;
+    font-size: 10.5px;
+    line-height: 13px;
   }
 
-  /* Em 320px sobra só o ícone: o endereço é o que importa ver. */
-  .casca__faixa-copiar-texto {
-    display: none;
+  .casca__inferior .casca__item--novo {
+    width: 56px;
+    height: 56px;
   }
 
-  .casca__faixa-copiar {
+  .casca__inferior .casca__item--novo .casca__icone {
     width: 24px;
-    padding: 0;
-    justify-content: center;
-  }
-}
-
-/* Tela bem estreita: o selo "iC" já identifica a marca, então o texto sai. */
-@media (max-width: 380px) {
-  .casca__topo-marca .casca__marca-texto {
-    display: none;
+    height: 24px;
   }
 
-  /* Um respiro a mais para o selo de status não encostar na borda. */
-  .casca__topo-acoes {
-    gap: 8px;
+
+  .casca__popup {
+    right: 12px;
+    left: 12px;
+    width: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .casca__item,
-  .casca__sino,
-  .casca__som {
-    transition: none;
-  }
-}
-
-/* Pop-up de novo pedido: aparece em qualquer tela do painel. */
-.casca__popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: rgba(20, 22, 31, 0.45);
-}
-
-.casca__popup-card {
-  width: min(420px, 92vw);
-  padding: 20px 24px;
-  border-radius: var(--raio);
-  background: var(--painel-superficie);
-  border: 1px solid var(--painel-borda);
-  box-shadow: 0 20px 40px -12px rgba(20, 22, 31, 0.5);
-  animation: popupEntrar 0.18s ease;
-}
-
-@keyframes popupEntrar {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.casca__popup-titulo {
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  margin-bottom: 8px;
-}
-
-.casca__popup-dados {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 16px;
-  font-family: var(--fonte-mono);
-  font-size: 14px;
-}
-
-.casca__popup-dados strong {
-  color: var(--cor-destaque);
-}
-
-.casca__popup-dados span {
-  color: var(--painel-fraco);
-}
-
-.casca__popup-acoes {
-  display: flex;
-  gap: 10px;
-}
-
-.casca__popup-fechar {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: transparent;
-  color: var(--painel-texto);
-  font-size: 13px;
-  font-weight: 550;
-  cursor: pointer;
-}
-
-.casca__popup-fechar:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
-}
-
-.casca__popup-ver {
-  flex: 1.4;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--cor-destaque);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 10px 18px -12px rgba(232, 93, 4, 0.9);
-}
-
-.casca__popup-ver:hover {
-  filter: brightness(1.08);
-}
-
-@media (max-width: 420px) {
-  .casca__popup-card {
-    width: 90vw;
-    padding: 16px 18px;
+  .casca__popup,
+  .casca__mais-caixa {
+    animation: none;
   }
 }

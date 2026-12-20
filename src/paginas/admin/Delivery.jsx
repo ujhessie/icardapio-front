@@ -140,25 +140,28 @@ export default function Delivery() {
   }
 
   return (
-    <div className="painel">
-      <main className="painel__conteudo painel__conteudo--largo">
-        <div className="painel__cabecalho">
-          <h1 className="painel__titulo">Delivery</h1>
-          <button
-            className="botao botao--secundario"
-            type="button"
-            onClick={carregar}
-            disabled={carregando}
-          >
-            {carregando ? 'Atualizando…' : 'Atualizar'}
-          </button>
-        </div>
+    <>
+      <div className="config__barra">
+        <p className="painel__ajuda">
+          Bairros atendidos, taxa de entrega e tempo estimado. O cliente só fecha pedido de
+          delivery para um bairro ativo da lista.
+        </p>
 
-        {erro && <p className="painel__erro">{erro}</p>}
-        {aviso && <p className="painel__sucesso">{aviso}</p>}
+        <button
+          className="botao botao--secundario"
+          type="button"
+          onClick={carregar}
+          disabled={carregando}
+        >
+          {carregando ? 'Atualizando…' : 'Atualizar'}
+        </button>
+      </div>
 
-        <section className="painel__secao">
-          <h2 className="painel__subtitulo">{editandoId ? 'Editar bairro' : 'Novo bairro'}</h2>
+      {erro && <p className="painel__erro">{erro}</p>}
+      {aviso && <p className="painel__sucesso">{aviso}</p>}
+
+      <section className="painel__secao">
+        <h2 className="painel__subtitulo">{editandoId ? 'Editar bairro' : 'Novo bairro'}</h2>
           <p className="painel__ajuda">
             A taxa é calculada no servidor a partir do bairro que o cliente escolher. Taxa zero
             significa entrega grátis. Bairro desativado some do checkout.
@@ -315,7 +318,6 @@ export default function Delivery() {
             </ul>
           )}
         </section>
-      </main>
-    </div>
+    </>
   )
 }

@@ -35,14 +35,11 @@
   --loja-coluna: calc(var(--loja-largura) + var(--loja-lateral) * 2);
 
   /*
-   * Tipografia própria do cardápio público (o painel usa Inter em tudo).
-   * - Anton: nome da loja, título de tela/seção e número de pedido. Peso único.
-   * - Roboto Condensed: corpo, preço, botão, campo e rótulo.
-   * Redefinir os tokens da casa aqui troca a fonte de todos os descendentes
-   * de uma vez — sem mono e sem serifada no meio do cardápio.
+   * Tipografia do cardápio público. Uma família só, igual ao painel: Poppins.
+   * `--loja-display` continua existindo para os pontos que pedem mais peso.
    */
-  --loja-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
-  --loja-condensada: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --loja-display: 'Poppins', system-ui, sans-serif;
+  --loja-condensada: 'Poppins', system-ui, sans-serif;
   --fonte: var(--loja-condensada);
   --fonte-titulo: var(--loja-condensada);
   --fonte-mono: var(--loja-condensada);
@@ -90,7 +87,7 @@
 }
 
 .loja__indisponivel a {
-  color: #e85d04;
+  color: var(--loja-cor-texto);
   font-weight: 600;
 }
 

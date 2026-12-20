@@ -43,11 +43,12 @@ Regras da fase:
 1. **Tela nova é real.** Se algum dia precisar de protótipo, ele vive na memória da página,
    leva a etiqueta "protótipo" e não cria endpoint, model nem campo no banco. Hoje não existe
    nenhum — e transformar protótipo em real só com o Jesse mandando.
-2. **Toda tela segue o design system** (`estilos/variaveis.css`): CSS puro, destaque `#e85d04`.
-   Tipografia servida pelo próprio projeto, **sem nenhuma serifada**: **Inter** na interface e nos
-   títulos (h1 no peso 650, tracking fechado) e **JetBrains Mono** em número/preço/tempo. No
-   público (landing e cardápio), **Anton** nos títulos e **Roboto Condensed** no corpo. O painel
-   tem paleta própria (fundo frio, roxo `#6c4cf1`, raio 16px); o público usa a cor da loja.
+2. **Toda tela segue o design system** (`estilos/variaveis.css` + `estilos/painel.css`): CSS puro,
+   uma família só — **Poppins** (400/500/600/700, auto-hospedada em `public/fontes/`) — e destaque
+   laranja `#F4500A` (`#C63E05` no hover). O painel usa a paleta quente do Figma: fundo `#F6F3EC`,
+   coluna `#EDE8DE`, texto `#0B0B0B`, fraco `#6E6E69`, borda `#E3E3DF`, raio 10–12px e lateral
+   preta de 260px. O público usa a cor da loja. Navegação do painel: Cardápio com submenu,
+   Horários como item próprio, filtros de status dentro de Pedidos e "Mais" no celular.
 3. **Toda tela tem URL**, estado vazio, hover, foco visível, texto em português e funciona em 320px.
 4. **Celular é primeira classe**: painel, cardápio, checkout e acompanhamento são desenhados no
    toque primeiro, não como sobra do desktop.
@@ -189,7 +190,7 @@ icardapio-front/               ← repositório do site (React + Vite)
 ├── public/                    ← manifest, ícones e fontes
 └── src/
     ├── main.jsx, App.jsx
-    ├── estilos/               ← variaveis.css, global.css, fontes.css
+    ├── estilos/               ← variaveis.css, global.css, fontes.css, painel.css
     ├── rotas/                 ← rotas.jsx, RotaProtegida.jsx, RotaDaLoja.jsx
     ├── paginas/
     │   ├── publico/           ← landing, cardápio, checkout, acompanhar, meus pedidos, cadastro
@@ -364,6 +365,9 @@ Histórico completo em [`docs/decisoes.md`](docs/decisoes.md).
 | 02/12/2026 | Push no aparelho (PWA) por loja, com VAPID no banco e inscrição por endpoint |
 | 02/12/2026 | `/design-system` vira a fonte visual: consultar antes de criar e registrar o padrão novo na mesma tarefa |
 | 02/12/2026 | Fora a serifada: Inter assume o h1 (peso 650); Fraunces e seu arquivo saem do projeto |
+| 16/12/2026 | Limite de requisições no Mongo (compartilhado no serverless): pedido público 8/10min por IP + 3 pedidos em aberto por telefone/loja; login 10/15min por IP+e-mail; cadastro 3/hora; teto geral 600/min; campos e pedido com tamanho máximo |
+| 12/12/2026 | Design v2: Poppins única, paleta quente e navegação do Figma; `/admin/pedidos` migrado primeiro |
+| 12/12/2026 | Card de pedido fiel ao Figma: barra de ações segmentada, endereço clicável, tempo total, validação do novo pedido e cor da etapa no topo da coluna |
 
 ---
 
@@ -393,13 +397,15 @@ Histórico completo em [`docs/decisoes.md`](docs/decisoes.md).
 - [x] Fase 4.15 — carrossel de banners, aviso da loja e busca/período/paginação no histórico
 - [x] Fase 4.16 — sino, som e popup de pedido novo, inclusive com a aba em segundo plano
 - [x] Fase 4.17 — push no aparelho: inscrição por loja, chave VAPID no banco e teste na tela
+- [x] Fase 4.18 — design v2: Poppins única, tokens do Figma, casca nova e `/admin/pedidos` migrado
+- [x] Fase 4.19 — card de pedido fiel ao Figma: barra segmentada, endereço clicável, tempo total, validação do novo pedido e cor da etapa no topo da coluna
 
 ### Em andamento
 - (nada — próxima feature a definir com o Jesse)
 
 ### Próximos passos
 - [ ] Fase 5 — seed de demonstração, README final e revisão
-- [ ] Definir com o Jesse a próxima feature (o guia e os docs já estão em dia até 02/12/2026)
+- [ ] Definir com o Jesse a próxima feature (o guia e os docs já estão em dia até 12/12/2026)
 
 ---
 

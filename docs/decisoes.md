@@ -423,3 +423,61 @@ fechado (`-0.022em`) — a hierarquia vem do tamanho e do peso, não de trocar d
 **Consequência:** uma família a menos no painel, 67 KB a menos de download e nenhuma serifada no
 projeto. O público continua com Anton + Roboto Condensed, que também são sans.
 
+---
+
+## 036 — Design v2: Poppins única e o novo painel do Figma (12/12/2026)
+
+**Contexto:** o painel somava quatro famílias (Inter, JetBrains Mono, Anton e Roboto Condensed)
+e uma paleta fria com roxo, enquanto o Figma apontava para outra direção: fundo quente, laranja
+e navegação por grupos. Manter as duas linguagens custava download e deixava cada tela com uma
+cara diferente.
+**Decisão:** **Poppins** (400/500/600/700, auto-hospedada em `public/fontes/`) passa a ser a
+única família do produto — painel, landing e cardápio público; Inter, JetBrains Mono, Anton e
+Roboto Condensed saem do projeto. O painel adota a paleta do Figma (`#F6F3EC` de fundo, `#EDE8DE`
+nas colunas, `#0B0B0B` de texto, `#6E6E69` de texto fraco, borda `#E3E3DF`, laranja `#F4500A` e
+`#C63E05` de destaque), raio 10–12px e lateral preta de 260px. A navegação vira Cardápio com
+submenu, Horários como item próprio, filtros de status dentro de Pedidos e "Mais" no celular.
+Cada etapa do pedido ganha cor própria (azul, roxo, laranja, verde, teal, cinza e vermelho).
+**Consequência:** uma família e uma paleta para todo o produto; o público continua com a cor da
+loja, mas herda os tokens. Telas ainda não migradas continuam funcionando pelos aliases antigos
+de `variaveis.css`. `/admin/pedidos` é a primeira tela migrada: os tipos passam a ser **Delivery /
+Retirada / Mesa** ("Retirada" é o `balcao` interno, sem migração de banco) e o quadro mostra só as
+etapas ativas, com Concluídos e Cancelados em visões separadas. O que só existe no Figma e não tem
+regra no back (pesquisa avançada, taxa editável, troca de tipo/pagamento na edição, tempo médio de
+aceite, preço promocional, destaques) fica como **"Em breve"** — desabilitado e sem endpoint novo.
+
+---
+
+## 037 — Card de pedido fiel ao Figma e validação do novo pedido (12/12/2026)
+
+**Contexto:** a barra de ações do card eram cinco botões soltos com borda em cima, o chip do
+topo contava o tempo da etapa, o atalho de localização abria um mapa sem o complemento e o
+modal "Novo pedido" só avisava o que faltava depois de salvar.
+**Decisão:** a barra vira uma peça segmentada única (container `#E3E3DF`, células `#F3F3F1`,
+1px de respiro, 16px de ícone e raio 8px), compacta e alinhada à esquerda. O atalho de
+localização e o endereço em "Exibir detalhes" viram links reais para o Google Maps com rua,
+número, complemento e bairro; sem endereço, a célula fica desabilitada e em retirada/mesa ela
+não aparece. O topo do card passa a mostrar o tempo total em andamento ("agora", "há 2 min",
+"há 1 h 05 min"), atualizado a cada 30s e escondido em entregue/cancelado; o prazo por etapa
+continua no dashboard. O modal exige nome, ao menos um item e endereço (ou mesa), mostra erro
+inline ao sair do campo e mantém "Lançar pedido" desabilitado até tudo valer; telefone segue
+opcional e troco inválido bloqueia.
+**Consequência:** sem mudança de API ou banco. No quadro de desktop o número do pedido fica
+em 16px e o tempo em 9px, como no Figma, para um pedido de quatro dígitos com "há 1 h 05 min"
+caber na coluna estreita; no celular/tablet o chip mantém 11px e as células 44×42px. A barra
+de 226px encolhe para 40px por célula só em telas de até 340px, mantendo os cinco atalhos
+visíveis em 320px.
+
+---
+
+## 038 — Cor da etapa no topo da coluna (12/12/2026)
+
+**Contexto:** o card de "Novo" tinha uma borda azul à esquerda, enquanto no Figma a cor da
+etapa identifica a coluna, não o card.
+**Decisão:** o `border-left` do card sai. A `.prateleira` ganha uma faixa de 3px no topo com
+`--cor-coluna` (azul, roxo, laranja, verde e teal), acompanhando o raio de 14px, e o fundo
+`#EDE8DE` recebe um degradê sutil de 8% da cor da etapa que some em 110px. Durante o arrasto,
+a faixa troca para laranja (alvo válido) ou vermelho (bloqueado).
+**Consequência:** a cor da etapa fica na coluna, igual ao Figma, no quadro de desktop e na
+coluna única do celular/tablet. Sem mudança de API ou banco.
+

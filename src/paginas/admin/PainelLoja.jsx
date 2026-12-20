@@ -114,7 +114,7 @@ function LinhaPedido({ pedido, tempos }) {
   return (
     <Link
       className={`dash__linha${estado}`}
-      to={`/admin/pedidos/gerenciar?pedido=${pedido.numero}`}
+      to={`/admin/pedidos?pedido=${pedido.numero}`}
       aria-label={`Abrir o pedido ${pedido.numero} de ${pedido.cliente.nome}${
         atrasado ? ' — atrasado' : ''
       }`}
@@ -320,7 +320,7 @@ export default function PainelLoja() {
             )}
           </h2>
 
-          <Link className="dash__link-topo" to="/admin/pedidos/gerenciar">
+          <Link className="dash__link-topo" to="/admin/pedidos">
             {restantes > 0 ? `Ver todos os ${esperando.length}` : 'Abrir o quadro'}
           </Link>
         </header>

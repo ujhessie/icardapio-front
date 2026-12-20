@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import AbaHorarios from '../../componentes/admin/AbaHorarios.jsx'
 import CampoImagem from '../../componentes/admin/CampoImagem.jsx'
 import GaleriaBanners from '../../componentes/admin/GaleriaBanners.jsx'
+import Delivery from './Delivery.jsx'
 import { lojas as servicoLojas } from '../../servicos/lojas.js'
 import { TEMPO_MAX, TEMPO_MIN, TEMPOS_PADRAO, tempoTotal } from '../../utils/tempos.js'
 import './Configuracoes.css'
@@ -14,7 +15,8 @@ import './Painel.css'
  * 1. Atendimento — tempos, fluxo de pedidos e o alerta sonoro. É o que o painel
  *    usa para avisar que um pedido está atrasado e quais etapas aparecem.
  * 2. Horários — quando a loja recebe pedido (componente AbaHorarios).
- * 3. Loja — identidade, contato e localização. É o que o cliente vê primeiro
+ * 3. Delivery — bairros atendidos, taxas e tempos estimados.
+ * 4. Loja — identidade, contato e localização. É o que o cliente vê primeiro
  *    no cardápio.
  *
  * Os valores de tempo são guardados em minutos, por etapa, e o relógio de cada
@@ -192,7 +194,7 @@ function comoTexto(tempos) {
  * Abas de Configurações.
  *
  * Cada aba é uma rota de verdade (/admin/configuracoes/atendimento, .../horarios,
- * .../loja): F5 mantém a aba aberta, o link pode ser compartilhado e a lateral
+ * .../delivery, .../loja): F5 mantém a aba aberta, o link pode ser compartilhado e a lateral
  * marca a seção em qualquer uma delas. No desktop quem navega é o submenu da
  * lateral; esta faixa só aparece no celular, onde a barra de baixo não tem
  * espaço para subitens.
@@ -200,6 +202,7 @@ function comoTexto(tempos) {
 const ABAS = [
   { chave: 'atendimento', rotulo: 'Atendimento', para: '/admin/configuracoes/atendimento' },
   { chave: 'horarios', rotulo: 'Horários', para: '/admin/configuracoes/horarios' },
+  { chave: 'delivery', rotulo: 'Delivery', para: '/admin/configuracoes/delivery' },
   { chave: 'loja', rotulo: 'Loja', para: '/admin/configuracoes/loja' },
 ]
 
@@ -217,6 +220,14 @@ const ICONES_DAS_ABAS = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
+  delivery: (
+    <>
+      <path d="M3 7h9v8H3z" />
+      <path d="M12 10h3l3 3v2h-6z" />
+      <circle cx="6.5" cy="17.5" r="1.6" />
+      <circle cx="16.5" cy="17.5" r="1.6" />
+    </>
+  ),
   loja: (
     <>
       <path d="M4 10v9h16v-9" />
@@ -229,6 +240,7 @@ const ICONES_DAS_ABAS = {
 // A URL manda: é ela que diz qual aba está acesa, inclusive depois de F5.
 function abaDaRota(pathname) {
   if (pathname.endsWith('/horarios')) return 'horarios'
+  if (pathname.endsWith('/delivery')) return 'delivery'
   if (pathname.endsWith('/loja')) return 'loja'
   return 'atendimento'
 }
@@ -1357,6 +1369,10 @@ export default function Configuracoes() {
 
         <div className="config__painel" hidden={aba !== 'horarios'}>
           <AbaHorarios />
+        </div>
+
+        <div className="config__painel" hidden={aba !== 'delivery'}>
+          <Delivery />
         </div>
       </main>
     </div>

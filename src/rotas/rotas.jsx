@@ -4,8 +4,8 @@ import Login from '../paginas/admin/Login.jsx'
 import Painel from '../paginas/admin/Painel.jsx'
 import Pedidos from '../paginas/admin/Pedidos.jsx'
 import Cardapio from '../paginas/admin/Cardapio.jsx'
-import Delivery from '../paginas/admin/Delivery.jsx'
 import Configuracoes from '../paginas/admin/Configuracoes.jsx'
+import EmBreve from '../paginas/admin/EmBreve.jsx'
 import LayoutLoja from '../componentes/publico/LayoutLoja.jsx'
 import Cadastro from '../paginas/publico/Cadastro.jsx'
 import Landing from '../paginas/publico/Landing.jsx'
@@ -22,7 +22,7 @@ import RotaProtegida from './RotaProtegida.jsx'
  * Tabela de rotas do front.
  * Público: /, /cadastro, /admin/login e /:slug (cardápio da loja)
  * Painel:  /admin, /admin/pedidos (gerenciar e todos), /admin/cardapio,
- *          /admin/delivery e /admin/configuracoes (com as abas horarios e loja)
+ *          /admin/configuracoes (abas atendimento, horarios, delivery e loja)
  *
  * O painel é uma rota-mãe com a casca (barra lateral / barra inferior) e as
  * páginas entram no Outlet dela — assim a moldura é uma só.
@@ -47,15 +47,20 @@ export default function Rotas() {
         <Route index element={<Painel />} />
 
         {/*
-         * Pedidos não tem tela própria: o endereço cai no quadro. As duas
-         * visões têm rota para o subitem da lateral acender e o link ser
-         * compartilhado.
+         * Pedidos: uma tela só. O quadro e o histórico vivem nela — o filtro
+         * de status substitui o antigo submenu da lateral.
          */}
         <Route
           path="pedidos"
-          element={<Navigate to="/admin/pedidos/gerenciar" replace />}
+          element={
+            <RotaDaLoja>
+              <Pedidos />
+            </RotaDaLoja>
+          }
         />
 
+        {/* Endereço antigo do quadro: continua valendo, inclusive com o
+            ?pedido= que o painel usa para abrir um pedido específico. */}
         <Route
           path="pedidos/gerenciar"
           element={
@@ -74,8 +79,15 @@ export default function Rotas() {
           }
         />
 
+        {/*
+         * Cardápio: a página atual mostra itens e categorias juntos. Os dois
+         * subitens caem nela; Adicionais e Destaques ainda não existem e
+         * mostram a tela "em breve" em vez de um link morto.
+         */}
+        <Route path="cardapio" element={<Navigate to="/admin/cardapio/itens" replace />} />
+
         <Route
-          path="cardapio"
+          path="cardapio/itens"
           element={
             <RotaDaLoja>
               <Cardapio />
@@ -84,12 +96,42 @@ export default function Rotas() {
         />
 
         <Route
-          path="delivery"
+          path="cardapio/categorias"
           element={
             <RotaDaLoja>
-              <Delivery />
+              <Cardapio />
             </RotaDaLoja>
           }
+        />
+
+        <Route
+          path="cardapio/adicionais"
+          element={
+            <RotaDaLoja>
+              <EmBreve
+                titulo="Adicionais"
+                descricao="Complementos e grupos de opções (borda, tamanho, extras) para os itens do cardápio."
+              />
+            </RotaDaLoja>
+          }
+        />
+
+        <Route
+          path="cardapio/destaques"
+          element={
+            <RotaDaLoja>
+              <EmBreve
+                titulo="Destaques"
+                descricao="Os itens que aparecem em primeiro lugar no cardápio público, com curadoria da loja."
+              />
+            </RotaDaLoja>
+          }
+        />
+
+        {/* Delivery agora é aba de Configurações; o endereço antigo redireciona. */}
+        <Route
+          path="delivery"
+          element={<Navigate to="/admin/configuracoes/delivery" replace />}
         />
 
         {/*
@@ -128,8 +170,20 @@ export default function Rotas() {
           }
         />
 
-        {/* Endereço antigo: quem tinha o link salvo cai na aba certa. */}
-        <Route path="horarios" element={<Navigate to="/admin/configuracoes/horarios" replace />} />
+        <Route
+          path="configuracoes/delivery"
+          element={
+            <RotaDaLoja>
+              <Configuracoes />
+            </RotaDaLoja>
+          }
+        />
+
+        {/* Endereço antigo de Horários: continua valendo e cai na aba. */}
+        <Route
+          path="horarios"
+          element={<Navigate to="/admin/configuracoes/horarios" replace />}
+        />
       </Route>
 
       <Route path="/:slug" element={<LayoutLoja />}>

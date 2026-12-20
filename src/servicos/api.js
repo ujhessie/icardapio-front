@@ -20,15 +20,22 @@ export function removerToken() {
 export async function requisitar(caminho, { corpo, ...opcoes } = {}) {
   const token = lerToken()
 
-  const resposta = await fetch(`${BASE}${caminho}`, {
-    ...opcoes,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(opcoes.headers || {}),
-    },
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  })
+  let resposta
+
+  try {
+    resposta = await fetch(`${BASE}${caminho}`, {
+      ...opcoes,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(opcoes.headers || {}),
+      },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    })
+  } catch {
+    // Falha de rede não tem resposta: o navegador só diz "Failed to fetch".
+    throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.')
+  }
 
   const dados = await resposta.json().catch(() => null)
 

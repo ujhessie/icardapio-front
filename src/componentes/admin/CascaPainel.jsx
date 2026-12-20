@@ -27,21 +27,21 @@ const MENU_LOJA = [
   { para: '/admin', fim: true, rotulo: 'Painel', icone: 'painel' },
   {
     para: '/admin/pedidos',
-    fim: true,
+    // Sem submenu: o quadro e o histórico vivem na mesma tela, e o filtro de
+    // status (Em andamento / Concluídos / Cancelados) mora nela.
     rotulo: 'Pedidos',
     icone: 'pedidos',
-    // O quadro e o histórico são navegação, não botões dentro da tela: quem
-    // procura pedido velho vem aqui na lateral.
+  },
+  {
+    para: '/admin/cardapio',
+    rotulo: 'Cardápio',
+    icone: 'cardapio',
     sub: [
-      { para: '/admin/pedidos/gerenciar', rotulo: 'Gerenciar pedidos' },
-      { para: '/admin/pedidos/todos', rotulo: 'Todos os pedidos' },
+      { para: '/admin/cardapio/itens', rotulo: 'Itens' },
+      { para: '/admin/cardapio/categorias', rotulo: 'Categorias' },
     ],
   },
-  { para: '/admin/cardapio', rotulo: 'Cardápio', icone: 'cardapio' },
-  { para: '/admin/delivery', rotulo: 'Delivery', icone: 'delivery' },
   {
-    // Uma porta para o que é configuração da loja, com as três áreas à vista:
-    // quem procura horário não precisa adivinhar que ele mora aqui dentro.
     para: '/admin/configuracoes',
     fim: true,
     rotulo: 'Configurações',
@@ -49,14 +49,11 @@ const MENU_LOJA = [
     sub: [
       { para: '/admin/configuracoes/atendimento', rotulo: 'Atendimento' },
       { para: '/admin/configuracoes/horarios', rotulo: 'Horários' },
+      { para: '/admin/configuracoes/delivery', rotulo: 'Delivery' },
       { para: '/admin/configuracoes/loja', rotulo: 'Loja' },
     ],
   },
 ]
-
-// Ainda não são páginas. Ficam visíveis para o lojista saber que vêm aí,
-// mas sem clique — botão morto com cara de pronto é pior que ausência.
-const MENU_EM_BREVE = [{ rotulo: 'Relatórios', icone: 'relatorios' }]
 
 /*
  * Tela cheia do quadro: a casca (lateral + topo) sai de cena e sobram as
@@ -83,13 +80,12 @@ function guardarTelaCheia(valor) {
 
 const MENU_PLATAFORMA = [{ para: '/admin', fim: true, rotulo: 'Plataforma', icone: 'painel' }]
 
-// No celular cabem cinco: as ações do dia a dia + os ajustes.
+// No celular: duas ações de cada lado do botão central de novo pedido.
+// Delivery e Horários ficam dentro de Configurações, no menu "Mais".
 const MENU_MOBILE = [
   { para: '/admin', fim: true, rotulo: 'Painel', icone: 'painel' },
   { para: '/admin/pedidos', rotulo: 'Pedidos', icone: 'pedidos' },
   { para: '/admin/cardapio', rotulo: 'Cardápio', icone: 'cardapio' },
-  { para: '/admin/delivery', rotulo: 'Delivery', icone: 'delivery' },
-  { para: '/admin/configuracoes', rotulo: 'Config.', icone: 'config' },
 ]
 
 const ICONES = {
@@ -120,7 +116,6 @@ const ICONES = {
       <circle cx="16.5" cy="17.5" r="1.6" />
     </>
   ),
-  relatorios: <path d="M4 20V10M10 20V4M16 20v-7M2.5 20h19" />,
   config: (
     <>
       <circle cx="12" cy="12" r="3" />
@@ -173,6 +168,14 @@ const ICONES = {
     </>
   ),
   copiado: <path d="M4.5 12.5l5 5 10-11" />,
+  novo: <path d="M12 5v14M5 12h14" />,
+  mais: (
+    <>
+      <circle cx="5" cy="12" r="1.6" />
+      <circle cx="12" cy="12" r="1.6" />
+      <circle cx="19" cy="12" r="1.6" />
+    </>
+  ),
 }
 
 function Icone({ nome }) {
@@ -269,6 +272,9 @@ export default function CascaPainel() {
   // aparece em toda tela do painel — o lojista copia de onde estiver.
   const [linkLoja, setLinkLoja] = useState('')
   const [linkCopiado, setLinkCopiado] = useState(false)
+
+  // Menu "Mais" do celular: Horários, Configurações, som, alertas e sair.
+  const [menuMais, setMenuMais] = useState(false)
 
   const localizacao = useLocation()
   /*
@@ -777,20 +783,20 @@ export default function CascaPainel() {
 
   return (
     <div
-      className={`casca ${telaCheia ? 'casca--cheia' : ''} ${
-        daLoja && linkLoja ? 'casca--com-faixa' : ''
-      }`}
+      className={`casca ${telaCheia ? 'casca--cheia' : ''}`}
     >
       <aside className="casca__lateral">
         <Link className="casca__marca" to="/admin">
           <span className="casca__marca-icone" aria-hidden="true">
-            iC
+            i
           </span>
           <span className="casca__marca-texto">
             iCardápio
-            <span className="casca__marca-selo">painel</span>
+            <span className="casca__marca-selo">painel da loja</span>
           </span>
         </Link>
+
+        <p className="casca__rotulo">Menu</p>
 
         <nav className="casca__menu" aria-label="Menu do painel">
           {menu.map((item) => (
@@ -809,7 +815,24 @@ export default function CascaPainel() {
                 }}
               >
                 <Icone nome={item.icone} />
-                <span>{item.rotulo}</span>
+                <span className="casca__item-texto">{item.rotulo}</span>
+
+                {item.rotulo === 'Pedidos' && novos > 0 && (
+                  <span className="casca__contador">{novos}</span>
+                )}
+
+                {item.sub && (
+                  <svg
+                    className="casca__seta"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
               </NavLink>
 
               {item.sub && (
@@ -823,99 +846,13 @@ export default function CascaPainel() {
               )}
             </Fragment>
           ))}
-
-          {daLoja &&
-            MENU_EM_BREVE.map((item) => (
-              <span
-                key={item.rotulo}
-                className="casca__item casca__item--breve"
-                aria-disabled="true"
-                title="Em breve"
-              >
-                <Icone nome={item.icone} />
-                <span>{item.rotulo}</span>
-                <span className="casca__selo">em breve</span>
-              </span>
-            ))}
         </nav>
 
         <div className="casca__lateral-rodape">
-          <div className="casca__usuario">
-            <span className="casca__avatar" aria-hidden="true">
-              {inicial}
-            </span>
-
-            <span className="casca__usuario-texto">
-              <strong>{usuario.nome}</strong>
-              <span>{daLoja ? 'Administrador' : 'Plataforma'}</span>
-            </span>
-
-            <button
-              className="casca__sair-icone"
-              type="button"
-              onClick={sairAgora}
-              aria-label="Sair"
-              title="Sair"
-            >
-              <Icone nome="sair" />
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <div className="casca__coluna">
-        {/* Faixa do cardápio: acima da barra de cima, fixa, em toda tela. */}
-        {daLoja && linkLoja && (
-          <div className="casca__faixa">
-            <span className="casca__faixa-rotulo">Seu cardápio</span>
-
-            <span className="casca__faixa-url" title={linkLoja}>
-              {linkLoja.replace(/^https?:\/\//, '')}
-            </span>
-
-            <button
-              className="casca__faixa-copiar"
-              type="button"
-              onClick={copiarLinkDaLoja}
-              aria-label={linkCopiado ? 'Link copiado' : 'Copiar o link do cardápio'}
-              title="Copiar o link do cardápio"
-            >
-              <Icone nome={linkCopiado ? 'copiado' : 'link'} />
-              <span className="casca__faixa-copiar-texto">
-                {linkCopiado ? 'Copiado!' : 'Copiar link'}
-              </span>
-            </button>
-          </div>
-        )}
-
-        <header className="casca__topo">
-          <Link className="casca__topo-marca" to="/admin">
-            <span className="casca__marca-icone" aria-hidden="true">
-              iC
-            </span>
-            <span className="casca__marca-texto">iCardápio</span>
-          </Link>
-
-          <label className="casca__busca">
-            <Icone nome="busca" />
-            <input type="search" placeholder="Buscar pedidos, clientes…" disabled />
-            <span className="casca__busca-selo">em breve</span>
-          </label>
-
-          <div className="casca__topo-acoes">
-            {daLoja && (
-              <span
-                className={`casca__online ${online ? '' : 'casca__online--fora'}`}
-                title={online ? 'Sistema online' : 'Sem conexão'}
-                aria-label={online ? 'Sistema online' : 'Sem conexão'}
-              >
-                {online ? 'Sistema online' : 'Sem conexão'}
-              </span>
-            )}
-
-            {daLoja && (
+          {daLoja && (
+            <div className="casca__dock">
               <button
-                className={`casca__som ${som ? '' : 'casca__som--mudo'}`}
+                className={`casca__dock-botao ${som ? '' : 'casca__dock-botao--mudo'}`}
                 type="button"
                 onClick={alternarSom}
                 aria-pressed={som}
@@ -924,138 +861,254 @@ export default function CascaPainel() {
               >
                 <Icone nome={som ? 'som' : 'mudo'} />
               </button>
-            )}
 
-            {/*
-              * Alertas do aparelho. O sino só alcança a aba aberta; a
-              * notificação alcança o celular bloqueado. O botão mostra o estado
-              * atual e, no clique, resolve o que falta.
-              */}
-            {daLoja && alertas.suportado && (
-              <div className="casca__alertas-caixa">
-                <button
-                  className={`casca__alertas ${
-                    alertas.inscrito && alertas.permissao === 'granted'
-                      ? 'casca__alertas--ok'
-                      : alertas.permissao === 'denied'
-                        ? 'casca__alertas--bloqueado'
-                        : ''
-                  }`}
-                  type="button"
-                  onClick={() => setPainelAlertas((aberto) => !aberto)}
-                  aria-expanded={painelAlertas}
-                  aria-label="Alertas de pedido no aparelho"
-                  title="Alertas de pedido no aparelho"
-                >
-                  <Icone nome="alerta" />
-                  <span className="casca__alertas-texto">Alertas</span>
-                  <span className="casca__alertas-ponto" aria-hidden="true" />
-                </button>
+              {alertas.suportado && (
+                <div className="casca__alertas-caixa">
+                  <button
+                    className={`casca__dock-botao ${
+                      alertas.inscrito && alertas.permissao === 'granted'
+                        ? 'casca__dock-botao--ok'
+                        : alertas.permissao === 'denied'
+                          ? 'casca__dock-botao--bloqueado'
+                          : ''
+                    }`}
+                    type="button"
+                    onClick={() => setPainelAlertas((aberto) => !aberto)}
+                    aria-expanded={painelAlertas}
+                    aria-label="Alertas de pedido no aparelho"
+                    title="Alertas de pedido no aparelho"
+                  >
+                    <Icone nome="alerta" />
+                  </button>
 
-                {painelAlertas && (
-                  <div className="casca__alertas-painel" role="dialog" aria-label="Alertas de pedido">
-                    <p className="casca__alertas-titulo">Alertas de pedido</p>
+                  {painelAlertas && (
+                    <div className="casca__alertas-painel" role="dialog" aria-label="Alertas de pedido">
+                      <p className="casca__alertas-titulo">Alertas de pedido</p>
 
-                    <ul className="casca__alertas-lista">
-                      <li>
-                        <span className="casca__alertas-nome">Som neste painel</span>
-                        <span
-                          className={`casca__alertas-valor ${
-                            som && audioPronto
-                              ? 'casca__alertas-valor--ok'
-                              : som
-                                ? 'casca__alertas-valor--atencao'
-                                : 'casca__alertas-valor--off'
-                          }`}
-                        >
-                          {som ? (audioPronto ? 'Liberado' : 'Bloqueado') : 'Desligado'}
-                        </span>
-                      </li>
-
-                      <li>
-                        <span className="casca__alertas-nome">Notificação no aparelho</span>
-                        <span
-                          className={`casca__alertas-valor ${
-                            alertas.permissao === 'denied'
-                              ? 'casca__alertas-valor--off'
-                              : alertas.inscrito && alertas.permissao === 'granted'
+                      <ul className="casca__alertas-lista">
+                        <li>
+                          <span className="casca__alertas-nome">Som neste painel</span>
+                          <span
+                            className={`casca__alertas-valor ${
+                              som && audioPronto
                                 ? 'casca__alertas-valor--ok'
-                                : 'casca__alertas-valor--atencao'
-                          }`}
+                                : som
+                                  ? 'casca__alertas-valor--atencao'
+                                  : 'casca__alertas-valor--off'
+                            }`}
+                          >
+                            {som ? (audioPronto ? 'Liberado' : 'Bloqueado') : 'Desligado'}
+                          </span>
+                        </li>
+
+                        <li>
+                          <span className="casca__alertas-nome">Notificação no aparelho</span>
+                          <span
+                            className={`casca__alertas-valor ${
+                              alertas.permissao === 'denied'
+                                ? 'casca__alertas-valor--off'
+                                : alertas.inscrito && alertas.permissao === 'granted'
+                                  ? 'casca__alertas-valor--ok'
+                                  : 'casca__alertas-valor--atencao'
+                            }`}
+                          >
+                            {alertas.permissao === 'denied'
+                              ? 'Bloqueada'
+                              : alertas.inscrito && alertas.permissao === 'granted'
+                                ? 'Ativada'
+                                : 'Desligada'}
+                          </span>
+                        </li>
+                      </ul>
+
+                      {alertas.permissao === 'denied' ? (
+                        <p className="casca__alertas-dica">
+                          O navegador bloqueou as notificações deste site. Libere nas permissões do
+                          site para o aviso chegar com o celular bloqueado.
+                        </p>
+                      ) : alertas.inscrito && alertas.permissao === 'granted' && audioPronto ? (
+                        <button
+                          className="casca__alertas-acao"
+                          type="button"
+                          onClick={alternarAlertas}
+                          disabled={alertasOcupado}
                         >
-                          {alertas.permissao === 'denied'
-                            ? 'Bloqueada'
-                            : alertas.inscrito && alertas.permissao === 'granted'
-                              ? 'Ativada'
-                              : 'Desligada'}
-                        </span>
-                      </li>
-                    </ul>
+                          {alertasOcupado ? 'Enviando…' : 'Enviar notificação de teste'}
+                        </button>
+                      ) : (
+                        <button
+                          className="casca__alertas-acao"
+                          type="button"
+                          onClick={alternarAlertas}
+                          disabled={alertasOcupado}
+                        >
+                          {alertasOcupado ? 'Ativando…' : 'Ativar alertas neste aparelho'}
+                        </button>
+                      )}
 
-                    {alertas.permissao === 'denied' ? (
-                      <p className="casca__alertas-dica">
-                        O navegador bloqueou as notificações deste site. Libere nas permissões do
-                        site para o aviso chegar com o celular bloqueado.
+                      <p className="casca__alertas-nota">
+                        A notificação avisa mesmo com o celular bloqueado. No iPhone, só com o site
+                        na Tela de Início.
                       </p>
-                    ) : alertas.inscrito && alertas.permissao === 'granted' && audioPronto ? (
-                      <button
-                        className="casca__alertas-acao"
-                        type="button"
-                        onClick={alternarAlertas}
-                        disabled={alertasOcupado}
-                      >
-                        {alertasOcupado ? 'Enviando…' : 'Enviar notificação de teste'}
-                      </button>
-                    ) : (
-                      <button
-                        className="casca__alertas-acao"
-                        type="button"
-                        onClick={alternarAlertas}
-                        disabled={alertasOcupado}
-                      >
-                        {alertasOcupado ? 'Ativando…' : 'Ativar alertas neste aparelho'}
-                      </button>
-                    )}
+                    </div>
+                  )}
+                </div>
+              )}
 
-                    <p className="casca__alertas-nota">
-                      A notificação avisa mesmo com o celular bloqueado. No iPhone, só com o site
-                      na Tela de Início.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
+              {linkLoja && (
+                <button
+                  className="casca__dock-botao"
+                  type="button"
+                  onClick={copiarLinkDaLoja}
+                  aria-label={linkCopiado ? 'Link copiado' : 'Copiar o link do cardápio'}
+                  title={linkCopiado ? 'Link copiado' : 'Copiar o link do cardápio'}
+                >
+                  <Icone nome={linkCopiado ? 'copiado' : 'link'} />
+                </button>
+              )}
+            </div>
+          )}
 
-            <Link className="casca__sino" to="/admin/pedidos" aria-label="Pedidos novos">
-              <Icone nome="sino" />
-              {novos > 0 && <span className="casca__sino-contagem">{novos}</span>}
-            </Link>
-
-            <button className="casca__sair" type="button" onClick={sairAgora}>
-              <Icone nome="sair" />
-              <span>Sair</span>
-            </button>
-
-            <span className="casca__avatar casca__avatar--topo" aria-hidden="true">
+          <div className="casca__usuario">
+            <span className="casca__avatar" aria-hidden="true">
               {inicial}
             </span>
-          </div>
-        </header>
 
+            <span className="casca__usuario-texto">
+              <strong>{usuario.nome}</strong>
+              <span>{daLoja ? 'administrador' : 'plataforma'}</span>
+            </span>
+
+            <button
+              className="casca__sair"
+              type="button"
+              onClick={sairAgora}
+              aria-label="Sair"
+              title="Sair"
+            >
+              Sair
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div className="casca__coluna">
         <div className="casca__conteudo">
-          <Outlet context={{ telaCheia, alterarTelaCheia }} />
+          <Outlet
+            context={{ telaCheia, alterarTelaCheia, linkLoja, linkCopiado, copiarLinkDaLoja }}
+          />
         </div>
       </div>
 
       {daLoja && (
         <nav className="casca__inferior" aria-label="Menu rápido">
-          {MENU_MOBILE.map((item) => (
+          {MENU_MOBILE.slice(0, 2).map((item) => (
             <NavLink key={item.para} to={item.para} end={item.fim} className={itemClasse}>
               <Icone nome={item.icone} />
               <span>{item.rotulo}</span>
             </NavLink>
           ))}
+
+          <button
+            className="casca__item casca__item--novo"
+            type="button"
+            aria-label="Adicionar novo pedido"
+            title="Adicionar novo pedido"
+            onClick={() => {
+              setMenuMais(false)
+              navegar('/admin/pedidos', { state: { novoPedido: true } })
+            }}
+          >
+            <Icone nome="novo" />
+          </button>
+
+          {MENU_MOBILE.slice(2).map((item) => (
+            <NavLink key={item.para} to={item.para} end={item.fim} className={itemClasse}>
+              <Icone nome={item.icone} />
+              <span>{item.rotulo}</span>
+            </NavLink>
+          ))}
+
+          <button
+            className={`casca__item casca__item--mais ${menuMais ? 'casca__item--ativo' : ''}`}
+            type="button"
+            onClick={() => setMenuMais((aberto) => !aberto)}
+            aria-expanded={menuMais}
+          >
+            <Icone nome="mais" />
+            <span>Mais</span>
+          </button>
         </nav>
+      )}
+
+      {menuMais && (
+        <div className="casca__mais" role="dialog" aria-label="Mais opções">
+          <button
+            className="casca__mais-fundo"
+            type="button"
+            aria-label="Fechar"
+            onClick={() => setMenuMais(false)}
+          />
+
+          <div className="casca__mais-caixa">
+            <div className="casca__mais-topo">
+              <strong>Mais</strong>
+              <button
+                className="casca__mais-fechar"
+                type="button"
+                onClick={() => setMenuMais(false)}
+                aria-label="Fechar"
+              >
+                ✕
+              </button>
+            </div>
+
+            <NavLink
+              to="/admin/configuracoes/atendimento"
+              className="casca__mais-item"
+              onClick={() => setMenuMais(false)}
+            >
+              <Icone nome="config" />
+              <span>Configurações</span>
+            </NavLink>
+
+            {linkLoja && (
+              <button
+                className="casca__mais-item"
+                type="button"
+                onClick={copiarLinkDaLoja}
+              >
+                <Icone nome={linkCopiado ? 'copiado' : 'link'} />
+                <span>{linkCopiado ? 'Link copiado' : 'Copiar link do cardápio'}</span>
+              </button>
+            )}
+
+            <button className="casca__mais-item" type="button" onClick={alternarSom}>
+              <Icone nome={som ? 'som' : 'mudo'} />
+              <span>Som {som ? 'ligado' : 'desligado'}</span>
+            </button>
+
+            {alertas.suportado && (
+              <button className="casca__mais-item" type="button" onClick={alternarAlertas}>
+                <Icone nome="alerta" />
+                <span>
+                  {alertas.inscrito && alertas.permissao === 'granted'
+                    ? 'Alertas ativados'
+                    : 'Ativar alertas no aparelho'}
+                </span>
+              </button>
+            )}
+
+            <button
+              className="casca__mais-item casca__mais-item--sair"
+              type="button"
+              onClick={sairAgora}
+            >
+              <Icone nome="sair" />
+              <span>Sair</span>
+            </button>
+          </div>
+        </div>
       )}
 
       {/*
@@ -1071,7 +1124,6 @@ export default function CascaPainel() {
 
           <span className="casca__ativar-som-texto">
             <strong>Toque para ativar o som</strong>
-            <span>O navegador só libera o alerta de pedido depois de um toque.</span>
           </span>
         </button>
       )}

@@ -1,45 +1,93 @@
-/* Tela de pedidos: quadro kanban do lojista.
+/*
+ * Pedidos — design v2.
  *
- * Segue a linguagem do dashboard: fundo frio, cartões brancos, sombra suave,
- * laranja só na ação. Nada de gradiente, vidro ou enfeite animado.
+ * Fundo creme, cartões brancos, borda fina e uma cor por etapa. O quadro tem
+ * cinco colunas ativas (Novo → Saiu para entrega); entregue e cancelado viram
+ * filtros de situação. No celular o quadro vira uma etapa por vez.
  *
- * Estas classes são exclusivas desta tela (prefixos tabuleiro/prateleira/ficha)
- * para não disputar espaço com as classes antigas que vivem no Painel.css.
+ * A página cuida do próprio espaçamento: a casca só entrega a área de
+ * conteúdo, sem topo fixo nem faixa.
  */
 
 .tabuleiro {
   width: 100%;
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 26px 26px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  color: var(--painel-texto);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 48px 48px;
+  color: var(--cor-preto);
 }
 
-/* ---------- Topo ---------- */
+.tabuleiro--historico {
+  max-width: 1180px;
+}
+
+/* ---------- Cabeçalho ---------- */
 
 .tabuleiro__topo {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.tabuleiro__titulo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tabuleiro__titulo-linha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
 .tabuleiro__titulo {
-  font-size: 27px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-size: 30px;
+  font-weight: var(--peso-semi);
+  line-height: 38px;
+  letter-spacing: -0.03em;
 }
 
 .tabuleiro__subtitulo {
-  margin-top: 4px;
-  font-size: 13.5px;
-  color: var(--painel-fraco);
-  max-width: 64ch;
+  max-width: 68ch;
+  color: var(--cor-preto-fraco);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.tabuleiro__sinal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tabuleiro__sinal-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cor-cinza-claro);
+}
+
+.tabuleiro__sinal--ligado {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+}
+
+.tabuleiro__sinal--ligado .tabuleiro__sinal-ponto {
+  background: var(--cor-ok);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
 }
 
 .tabuleiro__controles {
@@ -49,528 +97,752 @@
   flex-wrap: wrap;
 }
 
-/* Sinal de tempo real: mentir "ao vivo" é pior que avisar que caiu. */
-.tabuleiro__sinal {
+/* Interruptor com rótulo, usado no cabeçalho do desktop. */
+.tabuleiro__recebendo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--fonte-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
+  gap: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease;
 }
 
-.tabuleiro__sinal::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: currentColor;
+.tabuleiro__recebendo:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
 }
 
-.tabuleiro__sinal--ligado {
-  color: var(--cor-ok);
+.tabuleiro__recebendo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.segmento {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: var(--painel-superficie);
+.tabuleiro__recebendo-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-/* A troca de visão do histórico é da lateral; no desktop ela não aparece. */
-.tabuleiro__visao-mobile {
+.tabuleiro__recebendo-texto strong {
+  font-size: 14px;
+  font-weight: var(--peso-medio);
+  line-height: 20px;
+}
+
+.tabuleiro__recebendo-texto span {
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.tabuleiro__recebendo[aria-pressed='true'] .painel-interruptor__trilho {
+  background: var(--cor-laranja);
+}
+
+.tabuleiro__recebendo[aria-pressed='true'] .painel-interruptor__trilho::after {
+  transform: translateX(20px);
+}
+
+.tabuleiro__cheia {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-branco);
+}
+
+.tabuleiro__cheia--ativa {
+  border-color: var(--cor-preto);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
+/* ---------- Ajustes da loja (celular) ---------- */
+
+.tabuleiro__loja {
   display: none;
 }
 
-@media (max-width: 1024px) {
-  /* Sem lateral, sem submenu: a troca volta para a tela. */
-  .tabuleiro__visao-mobile {
-    display: inline-flex;
-  }
+.tabuleiro__loja-curto {
+  display: none;
 }
 
-.segmento__botao {
+/* ---------- Filtros ---------- */
+
+.tabuleiro__filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.tabuleiro__busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+}
+
+.tabuleiro__busca:focus-within {
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+}
+
+.tabuleiro__busca-lupa {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--cor-preto-fraco);
+}
+
+.tabuleiro__busca input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
   border: 0;
   background: transparent;
-  border-radius: 7px;
-  padding: 6px 12px;
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--painel-fraco);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
 }
 
-.segmento__botao:hover {
-  color: var(--painel-texto);
+.tabuleiro__busca input::placeholder {
+  color: var(--cor-cinza-claro);
 }
 
-.segmento__botao--ativo,
-.segmento__botao--ativo:hover {
-  background: var(--painel-lateral);
-  color: #fff;
+.tabuleiro__busca input::-webkit-search-cancel-button {
+  display: none;
 }
 
-/* ---------- Números do dia ---------- */
+.tabuleiro__busca-limpar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+}
 
-.tabuleiro__resumo {
+.tabuleiro__busca-divisor {
+  width: 1px;
+  height: 24px;
+  flex: none;
+  background: var(--cor-borda);
+}
+
+.tabuleiro__avancada {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  white-space: nowrap;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.tabuleiro__avancada svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.tabuleiro__tipos,
+.tabuleiro__situacoes {
+  flex: none;
+}
+
+/* Versão compacta do celular: dois selects no lugar dos segmentados. Ficam
+   escondidos no desktop, onde os botões mostram contagem e cabem na linha. */
+.tabuleiro__select {
+  display: none;
+}
+
+.tabuleiro__ponto-situacao {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cor-laranja);
+}
+
+.tabuleiro__resumo-busca {
   display: flex;
-  flex-wrap: wrap;
-  border: 1px solid var(--painel-borda);
-  border-radius: var(--raio-card);
-  background: var(--painel-superficie);
-  box-shadow: var(--sombra-card);
-  overflow: hidden;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
 }
 
-.tabuleiro__numero {
-  flex: 1 1 150px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 13px 18px;
-  border-left: 1px solid var(--painel-borda);
+.tabuleiro__resumo-busca button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-laranja-escuro);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  text-decoration: underline;
 }
 
-.tabuleiro__numero:first-child {
-  border-left: 0;
+.tabuleiro__erro {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: var(--raio-10);
+  background: rgba(180, 55, 44, 0.09);
+  color: var(--cor-erro);
+  font-size: 13px;
+  line-height: 20px;
 }
 
-.tabuleiro__numero-valor {
-  font-family: var(--fonte-mono);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
+/* ---------- Quadro ---------- */
 
-.tabuleiro__numero-rotulo {
-  font-size: 10.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
-}
-
-.tabuleiro__numero--destaque .tabuleiro__numero-valor {
-  color: var(--cor-destaque);
-}
-
-/* ---------- Quadro (desktop) ---------- */
-
-/* Seis etapas numa fileira só, como quadro de verdade. A rolagem fica
-   contida no quadro: a página em si nunca rola de lado. */
 .tabuleiro__quadro {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(272px, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
   align-items: start;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  min-width: 0;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #d7dae5 transparent;
-}
-
-.tabuleiro__quadro::-webkit-scrollbar {
-  height: 8px;
-}
-
-.tabuleiro__quadro::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: #d7dae5;
+  margin-top: 24px;
 }
 
 .prateleira {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--painel-borda);
-  border-radius: var(--raio-card);
-  background: #fafbfd;
-  scroll-snap-align: start;
+  min-height: 200px;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-14);
+  background: var(--cor-fundo-coluna);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--cor-coluna, var(--cor-fundo-coluna)) 8%, var(--cor-fundo-coluna)) 0,
+    var(--cor-fundo-coluna) 110px
+  );
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+/* A cor da etapa fica no topo da coluna, como no Figma: 3px acompanhando
+   o raio de 14px. O ::before cobre também a borda transparente de 1px,
+   então a faixa encosta na borda externa e o conteúdo segue nos 15px. */
+.prateleira::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  border-radius: var(--raio-14) var(--raio-14) 0 0;
+  background: var(--cor-coluna, var(--cor-preto-fraco));
+  pointer-events: none;
+}
+
+.prateleira--alvo {
+  border-color: var(--cor-laranja);
+  background: rgba(244, 80, 10, 0.08);
+}
+
+.prateleira--alvo::before {
+  background: var(--cor-laranja);
+}
+
+.prateleira--bloqueada {
+  border-color: var(--cor-erro);
+  background: rgba(180, 55, 44, 0.07);
+}
+
+.prateleira--bloqueada::before {
+  background: var(--cor-erro);
 }
 
 .prateleira__topo {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 0 2px 8px;
-  border-bottom: 1px solid var(--painel-borda);
+  padding: 4px 4px 12px;
+  flex: none;
+}
+
+.prateleira__ponto {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cor-coluna, var(--cor-preto-fraco));
 }
 
 .prateleira__nome {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--painel-texto);
-}
-
-/* Número da etapa: dá a ordem da fila mesmo com as colunas quebrando linha. */
-.prateleira__passo {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: #eceef5;
-  color: var(--painel-fraco);
-  font-family: var(--fonte-mono);
-  font-size: 10px;
-  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .prateleira__contagem {
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  color: var(--painel-fraco);
-  background: #eceef5;
-  border-radius: 999px;
-  padding: 1px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  font-weight: var(--peso-semi);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .prateleira__corpo {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 88px;
-  border-radius: 12px;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* Coluna que aceita o cartão arrastado. */
-.prateleira--alvo .prateleira__corpo {  background: #fff1e4;
-  box-shadow: inset 0 0 0 1px #f6c89f;
-}
-
-/* Coluna para onde o pedido não pode ir: esmaece em vez de mentir que aceita. */
-.prateleira--bloqueada .prateleira__corpo {
-  background: #f7f8fb;
+  flex: 1;
 }
 
 .prateleira__vazio {
-  border: 1px dashed var(--painel-borda);
-  border-radius: 12px;
-  padding: 18px 12px;
-  text-align: center;
+  padding: 22px 8px;
+  color: var(--cor-preto-fraco);
   font-size: 12px;
-  color: var(--painel-fraco);
+  line-height: 19px;
+  text-align: center;
 }
 
 /* ---------- Ficha do pedido ---------- */
 
 .ficha {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 14px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 14px;
-  background: var(--painel-superficie);
-  box-shadow: 0 1px 2px rgba(20, 22, 31, 0.04), 0 12px 26px -22px rgba(20, 22, 31, 0.55);
+  /* O ritmo vertical é definido bloco a bloco (margens abaixo), e não por um
+     gap único: identidade fica junta, conteúdo e ações respiram mais. */
+  gap: 0;
+  padding: 16px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-branco);
+  box-shadow: var(--sombra-card);
   cursor: grab;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
-.ficha:active {
-  cursor: grabbing;
-}
-
-.ficha:focus-visible {
-  outline: 2px solid var(--cor-destaque);
-  outline-offset: 2px;
+.ficha:hover {
+  border-color: var(--cor-cinza-claro);
 }
 
 .ficha--arrastando {
-  opacity: 0.4;
+  opacity: 0.5;
+  cursor: grabbing;
 }
 
-/* Pedido que ninguém aceitou ainda: borda quente, sem piscar. */
-.ficha--novo {
-  border-color: #f6d3b4;
-  box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.07), 0 12px 26px -22px rgba(20, 22, 31, 0.55);
+.ficha__topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
 }
 
-/*
- * Pedido aberto pelo link do painel (?pedido=42): anel laranja por dois
- * segundos, para o olho achar a ficha no meio da coluna. Depois some sozinho.
- */
-.ficha--destaque {
-  border-color: var(--cor-destaque);
-  box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.18), 0 12px 26px -22px rgba(20, 22, 31, 0.55);
-  animation: ficha-destaque 2.4s ease-out;
-}
-
-@keyframes ficha-destaque {
-  0%,
-  60% {
-    box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.18), 0 12px 26px -22px rgba(20, 22, 31, 0.55);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(232, 93, 4, 0), 0 12px 26px -22px rgba(20, 22, 31, 0.55);
-  }
-}
-
-.ficha__cabeca {
+/* Número, tipo e bairro ficam juntos à esquerda no celular/tablet; no
+   desktop o topo vira grade e o bairro ganha a segunda linha. */
+.ficha__topo-inicio {
   display: flex;
   align-items: center;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  min-height: 23px;
+}
+
+.ficha__topo-fim {
+  display: flex;
+  align-items: center;
+  flex: none;
   gap: 8px;
-  /* Espaço para o botão de recolher, que mora no canto do card. */
-  padding-right: 22px;
-}
-
-/*
- * Recolher/expandir: canto superior direito de todo card.
- *
- * Alvo de 28px porque dedo em celular precisa de área — o ícone desenhado é
- * menor que o botão. O chevron aponta para cima quando o card está aberto
- * (o clique fecha) e para baixo quando está recolhido.
- */
-.ficha__alternar {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--painel-fraco);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.ficha__alternar:hover {
-  background: #f1eee9;
-  color: var(--painel-texto);
-}
-
-.ficha__alternar:focus-visible {
-  outline: 2px solid var(--cor-destaque);
-  outline-offset: 1px;
-}
-
-.ficha__alternar svg {
-  width: 16px;
-  height: 16px;
-  transform: rotate(180deg);
-}
-
-.ficha__numero {
-  font-family: var(--fonte-mono);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.ficha--novo .ficha__numero {
-  color: var(--cor-destaque);
-}
-
-.ficha__hora {
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  color: var(--painel-fraco);
-}
-
-.ficha__origem {
   margin-left: auto;
-  font-family: var(--fonte-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  padding: 2px 7px;
+  min-width: 0;
+  min-height: 23px;
+}
+
+/* Número, tipo, pagamento e bairro usam a mesma pílula; o tipo ganha cor por
+   variante logo abaixo. */
+.ficha__numero,
+.ficha__tipo,
+.ficha__pagamento,
+.ficha__bairro {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
   white-space: nowrap;
 }
 
-.ficha__origem--entrega {
-  color: #2f6fd0;
-  border-color: #dbe5fb;
-  background: #f2f6ff;
+.ficha__numero {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha__bairro {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* No quadro de desktop o tempo segue o Figma: 9px. */
+.tabuleiro__quadro .tempo {
+  padding: 0 7px;
+  font-size: 9px;
+}
+
+.ficha__tipo--delivery {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+}
+
+.ficha__tipo--balcao {
+  background: rgba(244, 80, 10, 0.1);
+  color: var(--cor-laranja-escuro);
+}
+
+.ficha__tipo--mesa {
+  background: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
 }
 
 .ficha__cliente {
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-/* No celular o telefone precisa discar: é por ali que se avisa o cliente. */
-.ficha__telefone {
-  align-self: flex-start;
-  margin-top: -4px;
-  font-size: 12.5px;
-  color: var(--painel-fraco);
-  text-decoration: none;
-}
-
-.ficha__telefone:hover {
-  color: var(--cor-destaque);
-  text-decoration: underline;
-}
-
-.ficha__itens {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
+  margin-top: 10px;
+  color: var(--cor-preto);
+  font-size: 15px;
+  font-weight: var(--peso-medio);
+  line-height: 22px;
+  word-break: break-word;
+}
+
+/* O nome do cliente ocupa sempre uma linha só; se não couber, termina em
+   elipse. */
+.ficha__cliente-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As linhas em cima e embaixo destacam o bloco de itens do pedido entre o
+   cliente e o restante do cartão. */
+.ficha__itens {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--cor-borda);
+  border-bottom: 1px solid var(--cor-borda);
+  list-style: none;
 }
 
 .ficha__item {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  font-size: 13.5px;
-  line-height: 1.4;
+  gap: 8px;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
 }
 
 .ficha__item-qtd {
-  flex-shrink: 0;
-  min-width: 22px;
-  font-family: var(--fonte-mono);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--cor-destaque);
+  flex: none;
+  min-width: 18px;
+  color: var(--cor-preto);
+  font-weight: var(--peso-medio);
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha__item-nome {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.ficha__item-valor {
+  flex: none;
+  color: var(--cor-preto);
+  font-variant-numeric: tabular-nums;
 }
 
 .ficha__obs {
   display: block;
-  margin-top: 1px;
-  font-size: 11.5px;
+  margin-top: 2px;
+  color: var(--cor-laranja-escuro);
+  font-size: 12px;
   font-style: italic;
-  line-height: 1.35;
-  color: var(--cor-alerta);
+  line-height: 17px;
 }
 
-.ficha__endereco {
-  padding-left: 10px;
-  border-left: 2px solid var(--painel-borda);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--painel-fraco);
+.ficha__observacao {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--raio-8);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 18px;
 }
 
-.ficha__referencia {
-  display: block;
-  font-size: 11.5px;
-  color: var(--painel-fraco);
+.ficha__observacao span {
+  color: var(--cor-preto);
+  font-weight: var(--peso-semi);
 }
 
-.ficha__tempo {
+/* No desktop o wrapper não interfere no ritmo vertical do cartão: atalhos e
+   detalhes continuam sendo dois blocos separados pelo gap do .ficha. */
+.ficha__barra {
+  display: contents;
+}
+
+/* Ações rápidas: barra segmentada única, como no Figma. */
+.ficha__acoes {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 1px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 1px;
+  border-radius: var(--raio-8);
+  background: var(--cor-borda);
+  overflow: hidden;
+}
+
+.ficha__acao-icone {
+  width: 34px;
+  height: 32px;
+  flex: none;
+  border-radius: 0;
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto);
+}
+
+.ficha__acoes .ficha__acao-icone:hover:not(:disabled) {
+  background: #e9e9e5;
+  color: var(--cor-preto);
+}
+
+.ficha__acoes .ficha__acao-icone:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: -3px;
+}
+
+.ficha__acao-icone svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ficha__acao-icone--off {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Detalhes ficam escondidos até o lojista pedir. */
+.ficha__detalhes-botao {
   display: flex;
-}
-
-.ficha__rodape {
-  display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 9px;
-  border-top: 1px solid var(--painel-borda);
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 18px;
+  text-align: left;
 }
 
-.ficha__pagamento {
+.ficha__detalhes-botao:hover {
+  color: var(--cor-preto);
+}
+
+/* Rótulo curto ("Detalhes") usado só no celular e no tablet. */
+.ficha__detalhes-rotulo--curto {
+  display: none;
+}
+
+.ficha__detalhes-seta {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.ficha__detalhes-seta--aberta {
+  transform: rotate(180deg);
+}
+
+.ficha__detalhes {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 0;
+}
+
+.ficha__detalhes-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.ficha__detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
+  margin: 0;
+  color: var(--cor-preto);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
 }
 
-.ficha__pagamento-nome {
-  font-family: var(--fonte-mono);
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
+.ficha__detalhe--largo {
+  grid-column: 1 / -1;
 }
 
-.ficha__troco {
+.ficha__detalhe > span {
+  color: var(--cor-preto-fraco);
   font-size: 11px;
-  color: var(--painel-fraco);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.ficha__total {
-  font-family: var(--fonte-mono);
-  font-size: 15px;
-  font-weight: 700;
+.ficha__detalhe em {
+  color: var(--cor-preto-fraco);
+  font-style: normal;
+  font-size: 11px;
+}
+
+/* Resumo de valores dentro dos detalhes: subtotal, taxa de entrega e total. */
+.ficha__valores {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--raio-8);
+  background: var(--cor-cinza-fundo);
+}
+
+.ficha__valores p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ficha__valores strong {
+  color: var(--cor-preto);
+  font-weight: var(--peso-medio);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* ---------- Ações da ficha ---------- */
-
-.ficha__acao {
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--cor-destaque);
-  color: #fff;
-  font-family: var(--fonte);
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: filter 0.15s ease;
+.ficha__valores p.ficha__valores-total {
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-preto);
+  font-weight: var(--peso-medio);
 }
 
-.ficha__acao:hover:not(:disabled) {
-  filter: brightness(1.07);
+.ficha__valores-total strong {
+  font-weight: var(--peso-semi);
 }
 
-.ficha__acao:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.ficha__endereco {
+  max-width: 100%;
+  color: var(--cor-preto);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--cor-borda);
+  text-underline-offset: 2px;
 }
 
-.ficha__links {
+.ficha__endereco:hover {
+  color: var(--cor-laranja-escuro);
+  text-decoration-color: var(--cor-laranja-escuro);
+}
+
+.ficha__detalhes-links {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 4px;
 }
 
 .ficha__link {
   padding: 0;
   border: 0;
   background: transparent;
-  font-family: var(--fonte);
-  font-size: 11.5px;
-  font-weight: 550;
-  color: var(--painel-fraco);
-  cursor: pointer;
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .ficha__link:hover:not(:disabled) {
-  color: var(--painel-texto);
-  text-decoration: underline;
+  color: var(--cor-preto);
 }
 
-.ficha__link--perigo:hover:not(:disabled) {
+.ficha__link--perigo {
   color: var(--cor-erro);
 }
 
@@ -579,21 +851,72 @@
   cursor: not-allowed;
 }
 
-/* Confirmação dentro do próprio cartão: nada de alert() do navegador. */
+/* Rodapé: total e a ação que move o pedido. */
+.ficha__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.ficha__total {
+  color: var(--cor-preto);
+  font-size: 16px;
+  font-weight: var(--peso-semi);
+  line-height: 23px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ficha__acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.ficha__acao:hover:not(:disabled) {
+  background: var(--cor-laranja);
+}
+
+.ficha__acao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Confirmação no lugar do rodapé. */
 .ficha__confirmar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   padding: 10px;
-  border: 1px solid #f3cfcb;
-  border-radius: 10px;
-  background: #fdf2f1;
+  border-radius: var(--raio-8);
+  background: rgba(180, 55, 44, 0.08);
+}
+
+.ficha__confirmar--neutro {
+  background: var(--cor-cinza-fundo);
 }
 
 .ficha__confirmar-texto {
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--cor-erro);
+  color: var(--cor-preto);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
 }
 
 .ficha__confirmar-botoes {
@@ -601,373 +924,360 @@
   gap: 8px;
 }
 
-.ficha__confirmar-botoes button {
-  flex: 1;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-family: var(--fonte);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
+.ficha__confirmar-nao,
 .ficha__confirmar-sim {
-  background: var(--cor-erro);
-  color: #fff;
-}
-
-/* Voltar etapa corrige um clique apressado: avisa em âmbar, não em vermelho.
-   Vermelho aqui faria o lojista achar que vai apagar alguma coisa. */
-.ficha__confirmar--neutro {
-  border-color: #f0d9a8;
-  background: #fdf8ec;
-}
-
-.ficha__confirmar--neutro .ficha__confirmar-texto {
-  color: #8a5a00;
-}
-
-.ficha__confirmar--neutro .ficha__confirmar-sim {
-  background: #b45309;
+  flex: 1;
+  height: 32px;
+  border-radius: var(--raio-6);
+  font: inherit;
+  font-size: 11px;
+  font-weight: var(--peso-medio);
 }
 
 .ficha__confirmar-nao {
-  background: #fff;
-  border-color: var(--painel-borda);
-  color: var(--painel-texto);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
 }
 
-/*
- * Card recolhido.
- *
- * Duas linhas no lugar de uma ficha inteira: número, cliente, hora e total.
- * Entregue nasce assim; qualquer outro card chega aqui pelo botão do canto.
- * Clicar em qualquer ponto do card abre de volta.
- */
-.ficha--recolhida {
-  padding: 0;
-  border-radius: 12px;
-  background: var(--painel-superficie);
-  box-shadow: none;
-  cursor: default;
-}
-
-.ficha__resumo {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas:
-    'numero nome . seta'
-    'hora total total seta';
-  align-items: center;
-  gap: 1px 8px;
-  width: 100%;
-  padding: 9px 11px;
+.ficha__confirmar-sim {
   border: 0;
-  border-radius: 12px;
-  background: none;
-  color: inherit;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s ease;
+  background: var(--cor-erro);
+  color: var(--cor-branco);
 }
 
-.ficha__resumo:hover {
-  background: #f7f5f1;
+.ficha__confirmar:disabled,
+.ficha__confirmar button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-.ficha__resumo .ficha__numero {
-  grid-area: numero;
-  font-size: 12.5px;
+/* ---------- Celular e tablet: etapas em abas de navegador ---------- */
+
+/* A lista de etapas funciona como a faixa de abas de um navegador: cada aba
+   tem cantos superiores arredondados e a ativa usa o mesmo fundo do topo da
+   coluna logo abaixo, sem borda entre as duas — a coluna parece sair de
+   dentro da aba. As abas ficam presas no topo enquanto os pedidos rolam. */
+.tabuleiro__movel {
+  display: none;
+  margin-top: 12px;
 }
 
-.ficha__resumo .ficha__hora {
-  grid-area: hora;
+.tabuleiro__abas {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 3px;
+  margin: 0;
+  padding: 8px 0 0;
+  overflow-x: visible;
+  background: var(--cor-fundo-painel);
 }
 
-.ficha__resumo-nome {
-  grid-area: nome;
-  font-size: 13px;
-  font-weight: 600;
+.tabuleiro__aba {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 34px;
+  padding: 3px 4px 0;
+  border: 1px solid var(--cor-borda);
+  border-top: 3px solid
+    color-mix(in srgb, var(--cor-coluna, var(--cor-preto-fraco)) 55%, var(--cor-fundo-coluna));
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.ficha__resumo-total {
-  grid-area: total;
-  justify-self: end;
-  font-size: 12.5px;
-  font-weight: 700;
+.tabuleiro__aba:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+/* A aba ativa é a que se liga à coluna: mais alta, com a faixa da cor da
+   etapa no topo e o mesmo tom do primeiro pixel do fundo da prateleira. */
+.tabuleiro__aba--ativa {
+  z-index: 2;
+  height: 38px;
+  margin-bottom: -1px;
+  border-color: color-mix(in srgb, var(--cor-coluna) 22%, var(--cor-borda));
+  border-top-color: var(--cor-coluna);
+  background: color-mix(in srgb, var(--cor-coluna) 8%, var(--cor-fundo-coluna));
+  color: var(--cor-preto);
+  font-weight: var(--peso-semi);
+}
+
+.tabuleiro__aba-contagem {
+  font-size: 10.5px;
+  font-weight: var(--peso-semi);
+  opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
 
-.ficha__resumo-seta {
-  grid-area: seta;
-  align-self: start;
-  justify-self: end;
-  width: 15px;
-  height: 15px;
-  margin-top: 1px;
-  color: var(--painel-fraco);
+/* ---------- Situações concluídos / cancelados ---------- */
+
+.tabuleiro__resultado {
+  margin-top: 24px;
 }
 
-/* ---------- Cancelados (fechados por padrão) ---------- */
-
-.tabuleiro__cancelados {
-  border: 1px solid var(--painel-borda);
-  border-radius: var(--raio-card);
-  background: var(--painel-superficie);
-  box-shadow: var(--sombra-card);
-  padding: 12px 16px;
-}
-
-.tabuleiro__cancelados summary {
+.tabuleiro__resultado-topo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--painel-fraco);
-  cursor: pointer;
-  list-style: none;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.tabuleiro__cancelados summary::-webkit-details-marker {
-  display: none;
+.tabuleiro__resultado-titulo {
+  font-size: 18px;
+  font-weight: var(--peso-semi);
+  line-height: 26px;
 }
 
-.tabuleiro__cancelados summary::before {
-  content: '▸';
+.tabuleiro__resultado-contagem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
   font-size: 11px;
-  transition: transform 0.15s ease;
+  font-weight: var(--peso-semi);
+  font-variant-numeric: tabular-nums;
 }
 
-.tabuleiro__cancelados[open] summary::before {
-  transform: rotate(90deg);
+.tabuleiro__historico-link {
+  margin-left: auto;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.tabuleiro__cancelados summary:hover {
-  color: var(--painel-texto);
+.tabuleiro__historico-link:hover {
+  color: var(--cor-laranja-escuro);
 }
 
-.tabuleiro__cancelados-lista {
+.tabuleiro__grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
 }
 
-/* ---------- Histórico: todos os pedidos ---------- */
+/* ---------- Aviso de quadro vazio ---------- */
+
+.tabuleiro__aviso {
+  margin-top: 16px;
+  padding: 32px 24px;
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+  text-align: center;
+}
+
+.tabuleiro__aviso-titulo {
+  font-size: 17px;
+  font-weight: var(--peso-semi);
+  line-height: 24px;
+}
+
+.tabuleiro__aviso-texto {
+  max-width: 52ch;
+  margin: 6px auto 0;
+  color: var(--cor-preto-fraco);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+/* ---------- Histórico ---------- */
 
 .historico {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  margin-top: 24px;
 }
 
 .historico__filtros {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-/* Busca do histórico: cresce, mas com teto — campo de 900px parece erro. */
 .historico__campo {
-  position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 240px;
-  max-width: 420px;
+  gap: 8px;
+  flex: 1 1 300px;
   min-width: 0;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+}
+
+.historico__campo:focus-within {
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
 }
 
 .historico__campo svg {
-  position: absolute;
-  left: 11px;
   width: 16px;
   height: 16px;
-  color: var(--painel-fraco);
-  pointer-events: none;
+  flex: none;
+  color: var(--cor-preto-fraco);
 }
 
 .historico__campo input {
-  width: 100%;
-  padding: 9px 34px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: var(--painel-superficie);
-  font-family: var(--fonte);
-  font-size: 13px;
-  color: var(--painel-texto);
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
 }
 
 .historico__campo input::placeholder {
-  color: var(--painel-fraco);
-}
-
-/* O "x" nativo some: a limpeza é o botão redondo da direita. */
-.historico__campo input::-webkit-search-cancel-button {
-  display: none;
+  color: var(--cor-cinza-claro);
 }
 
 .historico__limpar {
-  position: absolute;
-  right: 6px;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
   border: 0;
-  border-radius: 999px;
-  background: #f0ede8;
-  color: var(--painel-fraco);
+  border-radius: 50%;
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
   font-size: 11px;
-  cursor: pointer;
-}
-
-.historico__limpar:hover {
-  background: var(--painel-borda);
-  color: var(--painel-texto);
 }
 
 .historico__contagem {
-  margin: 0;
-  font-family: var(--fonte-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
+  margin: 18px 0 10px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
 }
 
 .historico__vazio {
-  border: 1px dashed var(--painel-borda);
-  border-radius: var(--raio-card);
-  padding: 28px 20px;
-  text-align: center;
+  padding: 32px 24px;
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
   font-size: 13px;
-  color: var(--painel-fraco);
+  text-align: center;
 }
 
 .historico__lista {
-  border: 1px solid var(--painel-borda);
-  border-radius: var(--raio-card);
-  background: var(--painel-superficie);
-  box-shadow: var(--sombra-card);
-  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .historico__linha {
-  border-bottom: 1px solid var(--painel-borda);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-branco);
+  overflow: hidden;
 }
 
-.historico__linha:last-child {
-  border-bottom: 0;
+.historico__linha--aberta {
+  border-color: var(--cor-cinza-claro);
 }
 
 .historico__resumo {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto;
-  grid-template-areas: 'numero cliente data tipo situacao total seta';
+  grid-template-columns: 54px minmax(120px, 1.4fr) 118px 90px 100px 90px 18px;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
-  padding: 13px 0;
+  padding: 14px 16px;
   border: 0;
-  background: none;
-  color: inherit;
-  font-family: inherit;
+  background: transparent;
+  color: var(--cor-preto);
+  font: inherit;
   text-align: left;
-  cursor: pointer;
-}
-
-.historico__resumo:hover .historico__cliente {
-  color: var(--cor-destaque);
 }
 
 .historico__numero {
-  grid-area: numero;
-  font-family: var(--fonte-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--painel-fraco);
+  color: var(--cor-preto);
+  font-size: 15px;
+  font-weight: var(--peso-semi);
+  font-variant-numeric: tabular-nums;
 }
 
 .historico__cliente {
-  grid-area: cliente;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--painel-texto);
-  white-space: nowrap;
   overflow: hidden;
+  font-size: 14px;
+  font-weight: var(--peso-medio);
   text-overflow: ellipsis;
-  transition: color 0.15s ease;
-}
-
-.historico__data {
-  grid-area: data;
-  font-family: var(--fonte-mono);
-  font-size: 11.5px;
-  color: var(--painel-fraco);
   white-space: nowrap;
 }
 
+.historico__data,
 .historico__tipo {
-  grid-area: tipo;
-  font-family: var(--fonte-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
-  white-space: nowrap;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
 }
 
 .historico__situacao {
-  grid-area: situacao;
   justify-self: start;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #f0ede8;
-  color: var(--painel-fraco);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
   white-space: nowrap;
-}
-
-.historico__situacao--entregue {
-  background: #e9f4ec;
-  color: var(--cor-ok);
-}
-
-.historico__situacao--cancelado {
-  background: #fdf0ef;
-  color: var(--cor-erro);
 }
 
 .historico__situacao--novo {
-  background: #fff1e4;
-  color: #c2410c;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+}
+
+.historico__situacao--entregue {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+}
+
+.historico__situacao--cancelado {
+  background: rgba(180, 55, 44, 0.1);
+  color: var(--cor-erro);
 }
 
 .historico__total {
-  grid-area: total;
   justify-self: end;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: var(--peso-semi);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .historico__seta {
-  grid-area: seta;
-  width: 15px;
-  height: 15px;
-  color: var(--painel-fraco);
+  width: 14px;
+  height: 14px;
+  color: var(--cor-cinza-claro);
   transition: transform 0.15s ease;
 }
 
@@ -976,125 +1286,765 @@
 }
 
 .historico__detalhe {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 0 14px;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--cor-borda);
 }
 
 .historico__itens {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0;
+  gap: 3px;
+  margin: 10px 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 12px;
+  color: var(--cor-preto);
 }
 
 .historico__itens li {
   display: flex;
-  gap: 8px;
-  min-width: 0;
+  gap: 6px;
 }
 
 .historico__item-qtd {
-  min-width: 26px;
-  font-family: var(--fonte-mono);
-  font-size: 11.5px;
-  color: var(--painel-fraco);
+  color: var(--cor-preto-fraco);
+  font-variant-numeric: tabular-nums;
 }
 
 .historico__item-obs {
-  color: var(--painel-fraco);
+  color: var(--cor-laranja-escuro);
   font-style: italic;
 }
 
 .historico__info {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 12px;
   margin: 0;
+  color: var(--cor-preto-fraco);
   font-size: 12px;
-  color: var(--painel-fraco);
+  line-height: 17px;
 }
 
 .historico__info--obs {
-  font-style: italic;
+  margin-top: 6px;
+  color: var(--cor-preto);
 }
 
 .historico__mais {
-  align-self: center;
-  padding: 10px 20px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: var(--painel-superficie);
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--painel-texto);
-  cursor: pointer;
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin-top: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
 }
 
 .historico__mais:hover:not(:disabled) {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
+  border-color: var(--cor-cinza-claro);
 }
 
 .historico__mais:disabled {
-  opacity: 0.6;
-  cursor: default;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-/* ---------- Aviso de estado vazio ---------- */
+/* Segmentado legado do histórico (ainda usado só aqui). */
+.segmento {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 4px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-branco);
+}
 
-.tabuleiro__aviso {
-  border: 1px solid var(--painel-borda);
-  border-radius: var(--raio-card);
-  background: var(--painel-superficie);
-  padding: 28px 24px;
+.segmento__botao {
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  white-space: nowrap;
+}
+
+.segmento__botao--ativo {
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
+/* ---------- Modais (novo / editar pedido) ---------- */
+
+.editar {
+  margin: auto;
+}
+
+.editar::backdrop {
+  background: rgba(11, 11, 11, 0.48);
+}
+
+.editar__caixa {
+  display: flex;
+  flex-direction: column;
+}
+
+.editar__corpo {
+  padding: 0;
+}
+
+.editar__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editar__legenda {
+  color: var(--cor-preto);
+  font-size: 13px;
+  font-weight: var(--peso-semi);
+  line-height: 20px;
+}
+
+.editar__linha {
+  display: flex;
+  gap: 12px;
+}
+
+.editar__campo {
+  flex: 1;
+}
+
+.editar__campo--largo {
+  flex: 2.4;
+}
+
+.editar__campo--curto {
+  flex: 1;
+}
+
+.editar__tipos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.editar__tipo {
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+}
+
+.editar__tipo--ativo {
+  border-color: var(--cor-preto);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
+.editar__tipo:disabled {
+  cursor: not-allowed;
+}
+
+.editar__tipos--pagamento .editar__tipo {
+  flex: 1;
+}
+
+.editar__fixo {
+  margin: 0;
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* O selo "em breve" flui junto do texto (sem virar bloco próprio no flex):
+   em telas estreitas a frase quebra naturalmente, sem um "·" solto na linha. */
+.editar__fixo .painel-selo {
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.editar__resumo,
+.editar__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-branco);
+}
+
+.editar__resumo p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+}
+
+.editar__resumo p strong {
+  color: var(--cor-preto);
+  font-size: 13px;
+  font-weight: var(--peso-semi);
+  font-variant-numeric: tabular-nums;
+}
+
+.editar__resumo .editar__total {
+  padding-top: 8px;
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-preto);
+  font-weight: var(--peso-medio);
+}
+
+.editar__resumo .editar__total strong {
+  font-size: 18px;
+}
+
+.editar__valor-fixo {
+  margin: 0;
+  color: var(--cor-preto);
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+}
+
+.editar__valor-fixo em {
+  display: block;
+  margin-top: 2px;
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.editar__dica {
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.editar__erro {
+  color: var(--cor-erro);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+}
+
+/* ---------- Editor de itens ---------- */
+
+.itens-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.itens-editor__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.itens-editor__titulo {
+  color: var(--cor-preto);
+  font-size: 13px;
+  font-weight: var(--peso-semi);
+  line-height: 20px;
+}
+
+.itens-editor__contagem {
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.itens-editor__vazio {
+  padding: 16px;
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-10);
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
   text-align: center;
 }
 
-.tabuleiro__aviso-titulo {
-  font-size: 15px;
-  font-weight: 650;
+.itens-editor__erro {
+  color: var(--cor-erro);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 18px;
 }
 
-.tabuleiro__aviso-texto {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--painel-fraco);
+.itens-editor__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.tabuleiro__erro {
-  padding: 10px 14px;
-  border: 1px solid #f3cfcb;
-  border-radius: 10px;
-  background: #fdf2f1;
+.itens-editor__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+}
+
+.itens-editor__dados {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.itens-editor__dados strong {
+  overflow: hidden;
+  color: var(--cor-preto);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: var(--peso-medio);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itens-editor__dados span {
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+}
+
+.itens-editor__passo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.itens-editor__passo button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-6);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.itens-editor__passo button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.itens-editor__passo span {
+  min-width: 26px;
+  color: var(--cor-preto);
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.itens-editor__total {
+  flex: none;
+  min-width: 64px;
+  color: var(--cor-preto);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.itens-editor__remover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  border-radius: var(--raio-6);
+  background: transparent;
+  color: var(--cor-cinza-claro);
+  font-size: 11px;
+}
+
+.itens-editor__remover:hover:not(:disabled) {
+  background: rgba(180, 55, 44, 0.08);
   color: var(--cor-erro);
 }
 
-/* ---------- Celular e tablet: uma etapa por vez ---------- */
+.itens-editor__remover:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 
-.tabuleiro__movel {
-  display: none;
+.itens-editor__busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+}
+
+.itens-editor__busca:focus-within {
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+}
+
+.itens-editor__busca--erro {
+  border-color: var(--cor-erro);
+}
+
+.itens-editor__busca--erro:focus-within {
+  border-color: var(--cor-erro);
+  box-shadow: 0 0 0 3px rgba(180, 55, 44, 0.14);
+}
+
+.itens-editor__busca svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--cor-preto-fraco);
+}
+
+.itens-editor__busca input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.itens-editor__produtos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.itens-editor__produto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto);
+  font: inherit;
+  text-align: left;
+}
+
+.itens-editor__produto:hover {
+  background: var(--cor-cinza-fundo);
+}
+
+.itens-editor__produto-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itens-editor__produto-preco {
+  flex: none;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.itens-editor__produto-mais {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto);
+  font-size: 13px;
+}
+
+.itens-editor__produto-vazio {
+  padding: 14px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- Responsivo ---------- */
+
+/* No desktop o topo também é flex: número, tipo, pagamento e bairro ficam
+   juntos à esquerda e quebram para a linha de baixo quando não cabem ao lado
+   do tempo, que permanece no canto direito. */
+@media (min-width: 1025px) {
+  .ficha {
+    container-type: inline-size;
+    container-name: ficha;
+  }
+}
+
+/* Nos cartões estreitos do desktop as pílulas ficam um pouco mais compactas
+   para o tipo ainda caber na primeira linha ao lado do número. */
+@container ficha (max-width: 200px) {
+  .ficha__topo {
+    gap: 6px;
+  }
+
+  .ficha__topo-inicio {
+    gap: 5px;
+  }
+
+  .ficha__numero,
+  .ficha__tipo,
+  .ficha__pagamento,
+  .ficha__bairro {
+    padding: 1px 6px;
+    font-size: 11px;
+    line-height: 17px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .tabuleiro {
+    padding: 34px 34px 40px;
+  }
+
+  /* Em largura média a busca não cabe na mesma linha dos filtros. Ela ganha
+     a linha inteira e os dois segmentados dividem a de baixo. */
+  .tabuleiro__busca {
+    flex: 1 1 100%;
+  }
+
+  .tabuleiro__quadro {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+  }
+
+  .tabuleiro__quadro .prateleira {
+    flex: 0 0 240px;
+  }
 }
 
 @media (max-width: 1024px) {
   .tabuleiro {
-    padding: 18px 14px 36px;
-    gap: 14px;
+    padding: 20px 24px 100px;
+  }
+
+  /* Cabeçalho enxuto também no tablet: o título sozinho já diz a tela, então
+     o texto de apoio sai e sobra mais altura para o quadro. */
+  .tabuleiro__topo {
+    gap: 12px;
   }
 
   .tabuleiro__titulo {
-    font-size: 23px;
+    font-size: 26px;
+    line-height: 32px;
   }
 
-  /* Arrastar é coisa de mouse: no toque a instrução só confunde. */
-  .tabuleiro__dica {
+  .tabuleiro__titulo-bloco .tabuleiro__subtitulo {
+    display: none;
+  }
+
+  /* Ajustes da loja numa linha só: no tablet os rótulos completos cabem
+     lado a lado dos interruptores, com o "Copiar link" compacto à direita. */
+  .tabuleiro__loja {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-14);
+    background: var(--cor-branco);
+  }
+
+  .tabuleiro__loja-linha {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding: 0;
+  }
+
+  .tabuleiro__loja-linha + .tabuleiro__loja-linha {
+    padding-left: 8px;
+    border-left: 1px solid var(--cor-borda);
+  }
+
+  .tabuleiro__loja-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .tabuleiro__loja-texto strong {
+    font-size: 12.5px;
+    font-weight: var(--peso-medio);
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  /* Mesmo botão "Copiar link" do desktop, compactado para dividir a linha
+     com os interruptores no tablet e no celular. */
+  .tabuleiro__loja .tabuleiro__copiar--loja {
+    display: inline-flex;
+    flex: none;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: var(--raio-8);
+    font-size: 13px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja .painel-botao__icone {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Busca, tipo e situação numa linha só também no tablet: os dois
+     segmentados dão lugar a selects nativos compactos, que abrem o seletor
+     do próprio aparelho sem empurrar a linha. */
+  .tabuleiro__filtros {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .tabuleiro__busca {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    padding: 0 6px 0 10px;
+    gap: 6px;
+  }
+
+  .tabuleiro__busca-lupa {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tabuleiro__busca-limpar {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .tabuleiro__busca-divisor,
+  .tabuleiro__avancada,
+  .tabuleiro__tipos,
+  .tabuleiro__situacoes {
+    display: none;
+  }
+
+  .tabuleiro__select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 40px;
+    padding: 0 5px 0 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-10);
+    background: var(--cor-branco);
+    color: var(--cor-preto);
+  }
+
+  .tabuleiro__select:focus-within {
+    border-color: var(--cor-laranja);
+    box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+  }
+
+  .tabuleiro__select--ativo {
+    border-color: var(--cor-laranja);
+    color: var(--cor-laranja-escuro);
+  }
+
+  .tabuleiro__select select {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 100%;
+    padding: 0 12px 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: var(--peso-medio);
+    line-height: 1;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .tabuleiro__select-seta {
+    position: absolute;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    flex: none;
+    color: var(--cor-preto-fraco);
+    pointer-events: none;
+  }
+
+  .tabuleiro__resumo-busca {
+    margin-top: 10px;
+  }
+
+  .tabuleiro__recebendo {
+    display: none;
+  }
+
+  /* O "Copiar link" do cabeçalho sai: no tablet e no celular ele vive
+     compactado dentro do cartão da loja, na mesma linha dos interruptores.
+     A tela cheia não faz sentido sem a lateral e "Adicionar pedido" foi para
+     o centro da barra inferior. O seletor é composto para vencer o display
+     do .painel-botao, que mora em outro arquivo CSS e pode ser injetado
+     depois no dev. */
+  .tabuleiro__controles .tabuleiro__copiar,
+  .tabuleiro__controles .tabuleiro__adicionar,
+  .tabuleiro__controles .tabuleiro__cheia {
     display: none;
   }
 
@@ -1102,955 +2052,1065 @@
     display: none;
   }
 
+  /* Etapas em abas de navegador também no tablet: a faixa usa a largura
+     inteira, todas as etapas ficam visíveis e a ativa se liga à coluna. */
   .tabuleiro__movel {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
+    display: block;
   }
 
-  /* Abas rolam dentro da própria faixa: a página nunca ganha rolagem lateral. */
-  .tabuleiro__abas {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-    min-width: 0;
-  }
-
-  .tabuleiro__abas::-webkit-scrollbar {
+  /* Sem pedido em andamento as abas e a coluna vazia saem de cena: quem
+     explica o vazio é o cartão de aviso logo abaixo das abas. */
+  .tabuleiro__movel.tabuleiro__movel--vazio {
     display: none;
+  }
+
+  .tabuleiro__aviso {
+    margin-top: 14px;
+    padding: 28px 20px;
   }
 
   .tabuleiro__aba {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    padding: 8px 12px;
-    border: 1px solid var(--painel-borda);
-    border-radius: 999px;
-    background: var(--painel-superficie);
-    color: var(--painel-fraco);
-    font-family: var(--fonte);
-    font-size: 12.5px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
+    gap: 4px;
+    padding: 3px 6px 0;
+    font-size: 13px;
   }
 
-  .tabuleiro__aba--ativa,
-  .tabuleiro__aba--ativa:hover {
-    background: var(--painel-lateral);
-    border-color: var(--painel-lateral);
-    color: #fff;
+  /* A aba ativa já nomeia a etapa e traz a contagem: o cabeçalho repetido da
+     coluna sai, e o primeiro pedido sobe para perto das abas. A coluna começa
+     sem borda nem canto arredondado no topo para a aba nascer de dentro dela. */
+  .tabuleiro__movel .prateleira {
+    min-height: 0;
+    padding: 12px;
+    border: 1px solid var(--cor-borda);
+    border-top: 0;
+    border-radius: 0 0 var(--raio-14) var(--raio-14);
   }
 
-  .tabuleiro__aba-contagem {
-    min-width: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: #f1f2f7;
-    color: var(--painel-fraco);
-    font-family: var(--fonte-mono);
-    font-size: 10.5px;
-    text-align: center;
+  .tabuleiro__movel .prateleira::before {
+    display: none;
   }
 
-  .tabuleiro__aba--ativa .tabuleiro__aba-contagem {
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
+  .tabuleiro__movel .prateleira__topo {
+    display: none;
   }
 
-  .tabuleiro__resumo {
-    /* Quatro números ainda cabem numa linha no tablet. */
-    flex-wrap: nowrap;
-  }
-
-  .tabuleiro__numero {
-    padding: 12px 14px;
-  }
-
-  .tabuleiro__numero-valor {
-    font-size: 17px;
-  }
-
-  /* No toque não existe arrastar: o cartão cresce e o botão também. */
-  .ficha {
-    padding: 15px;
-  }
-
-  /* Uma etapa por vez: a coluna cresce à vontade, sem rolagem interna. */
-  .prateleira__corpo {
-    max-height: none;
-    overflow: visible;
-    padding-right: 0;
+  /* No tablet o espaço lateral é usado com dois (ou três) cartões por linha,
+     em vez de esticar um pedido pela largura inteira da tela. */
+  .tabuleiro__movel .prateleira__corpo {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
     align-items: start;
   }
 
+  .tabuleiro__movel .prateleira__vazio {
+    grid-column: 1 / -1;
+    padding: 8px 8px 6px;
+  }
+
+  /* ---------- Cartão do pedido compacto no celular e no tablet ----------
+     O cupom continua com a mesma hierarquia (número, cliente, itens, total e
+     ação principal), mas o tipo e o bairro ficam no topo ao lado do número,
+     o cliente ocupa uma linha só e atalhos + detalhes dividem uma linha só.
+     O cartão cai cerca de um terço em altura e rende mais pedidos por tela. */
+  /* Respiro do cartão no celular e no tablet: um pouco maior nas laterais e
+     no topo/base para o conteúdo não encostar na borda. */
+  .ficha {
+    gap: 0;
+    padding: 12px;
+  }
+
+  .ficha__topo {
+    gap: 6px;
+  }
+
+  .ficha__topo-inicio {
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 20px;
+  }
+
+  .ficha__numero,
+  .ficha__tipo,
+  .ficha__pagamento,
+  .ficha__bairro {
+    padding: 1px 7px;
+    font-size: 11px;
+    line-height: 17px;
+  }
+
+  .ficha__topo-fim {
+    gap: 4px;
+    min-height: 20px;
+  }
+
+  .ficha .tempo {
+    height: 20px;
+    padding: 0 6px;
+    font-size: 10.5px;
+    line-height: 14px;
+  }
+
   .ficha__cliente {
-    font-size: 16px;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .ficha__itens {
+    margin-top: 10px;
+    gap: 5px;
+    padding: 8px 0;
   }
 
   .ficha__item {
-    font-size: 14px;
+    gap: 6px;
+    line-height: 18px;
+  }
+
+  .ficha__item-qtd {
+    min-width: 16px;
+  }
+
+  /* No cartão estreito o nome do item ganha contraste total e o valor fica
+     um pouco mais firme, para a leitura bater rápido. */
+  .ficha__item-nome {
+    color: var(--cor-preto);
+  }
+
+  .ficha__item-valor {
+    font-weight: var(--peso-medio);
+  }
+
+  .ficha__obs {
+    line-height: 17px;
+  }
+
+  .ficha__observacao {
+    margin-top: 10px;
+    padding: 5px 8px;
+    border-left: 3px solid var(--cor-laranja);
+    border-radius: 0 var(--raio-6) var(--raio-6) 0;
+    background: rgba(244, 80, 10, 0.07);
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  /* Atalhos e "Detalhes" na mesma linha, um em cada ponta. */
+  .ficha__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    margin-top: 10px;
+  }
+
+  .ficha__acoes {
+    margin-top: 0;
+  }
+
+  .ficha__acao-icone {
+    width: 38px;
+    height: 36px;
+  }
+
+  .ficha__detalhes-botao {
+    flex: none;
+    width: auto;
+    height: 36px;
+    gap: 2px;
+    margin-top: 0;
+    padding: 0 2px 0 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .ficha__detalhes-rotulo--longo {
+    display: none;
+  }
+
+  .ficha__detalhes-rotulo--curto {
+    display: inline;
+  }
+
+  .ficha__detalhes {
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 0;
+  }
+
+  .ficha__rodape {
+    margin-top: 10px;
+    padding-top: 9px;
+    gap: 8px;
+  }
+
+  .ficha__total {
+    font-size: 17px;
+    line-height: 22px;
   }
 
   .ficha__acao {
-    padding: 12px;
-    font-size: 14px;
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12px;
   }
 
-  .ficha__telefone {
-    font-size: 13.5px;
+  .historico__resumo {
+    grid-template-columns: 48px minmax(100px, 1.4fr) 90px 84px 18px;
   }
 
-  .tabuleiro__cancelados-lista {
+  .historico__data,
+  .historico__tipo {
+    display: none;
+  }
+
+  .painel-modal {
+    width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+  }
+
+  .painel-modal__corpo {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Celular: números em 2x2 e cartão de etapa ocupando a largura toda. */
-@media (max-width: 720px) {
-  .tabuleiro__resumo {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
-  .tabuleiro__numero:nth-child(3) {
+  .painel-modal__principal,
+  .painel-modal__lateral {
+    overflow: visible;
+  }
+
+  .painel-modal__lateral {
     border-left: 0;
-    border-top: 1px solid var(--painel-borda);
-  }
-
-  .tabuleiro__numero:nth-child(4) {
-    border-top: 1px solid var(--painel-borda);
-  }
-
-  .prateleira__corpo {
-    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--cor-borda);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ficha,
-  .prateleira__corpo,
-  .segmento__botao,
-  .ficha__acao,
-  .tabuleiro__cancelados summary::before {
-    transition: none;
-  }
-}
-
-/* ---------- Busca e filtro do quadro ---------- */
-
-.busca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.busca__campo {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 260px;
-  max-width: 380px;
-  padding: 0 10px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: var(--painel-superficie);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.busca__campo:focus-within {
-  border-color: var(--cor-destaque);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-destaque) 15%, transparent);
-}
-
-.busca__lupa {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  color: var(--painel-fraco);
-}
-
-.busca__campo input {
-  flex: 1;
-  min-width: 0;
-  padding: 9px 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--fonte);
-  font-size: 13.5px;
-  color: var(--painel-texto);
-}
-
-.busca__campo input:focus {
-  outline: none;
-}
-
-/* O "x" nativo do campo de busca sai de cena: o nosso combina com o painel. */
-.busca__campo input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.busca__limpar {
-  flex-shrink: 0;
-  padding: 2px 5px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--painel-fraco);
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.busca__limpar:hover {
-  color: var(--painel-texto);
-  background: #eef0f6;
-}
-
-.busca__resumo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--painel-fraco);
-}
-
-.busca__limpar-tudo {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-weight: 600;
-  color: var(--cor-destaque);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-/* ---------- Cor de cada etapa ---------- */
-
-/* A cor vem do JSX em --cor-coluna: cada status tem a sua, do quente ao frio. */
-.prateleira {
-  border-top: 3px solid var(--cor-coluna, var(--painel-borda));
-  background: color-mix(in srgb, var(--cor-coluna, #6f7484) 3%, #fafbfd);
-}
-
-.prateleira__passo {
-  background: color-mix(in srgb, var(--cor-coluna, #6f7484) 15%, #fff);
-  color: color-mix(in srgb, var(--cor-coluna, #6f7484) 88%, #000);
-}
-
-.prateleira__contagem {
-  background: color-mix(in srgb, var(--cor-coluna, #6f7484) 12%, #fff);
-  color: color-mix(in srgb, var(--cor-coluna, #6f7484) 88%, #000);
-}
-
-@media (max-width: 620px) {
-  .busca__campo {
-    flex-basis: 100%;
-    max-width: none;
+/* Tablets estreitos em duas colunas (641–719px): o cartão fica apertado e o
+   rótulo "Detalhes" não caberia ao lado dos cinco atalhos; o botão vira só
+   o ícone, com borda própria e a mesma área de toque. */
+@media (min-width: 641px) and (max-width: 719px) {
+  .ficha__detalhes-botao {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-8);
+    background: var(--cor-branco);
   }
 
-  .busca__tipos {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .busca__tipos .segmento__botao {
-    flex: 1;
-    padding: 6px 8px;
-    text-align: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .busca__campo {
-    transition: none;
-  }
-}
-
-/* Abas do celular seguem a cor da etapa, igual às colunas do desktop. */
-.tabuleiro__aba::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: var(--cor-coluna, var(--painel-fraco));
-}
-
-.tabuleiro__aba--ativa,
-.tabuleiro__aba--ativa:hover {
-  background: color-mix(in srgb, var(--cor-coluna, var(--painel-lateral)) 13%, #fff);
-  border-color: color-mix(in srgb, var(--cor-coluna, var(--painel-lateral)) 55%, #fff);
-  color: color-mix(in srgb, var(--cor-coluna, var(--painel-lateral)) 85%, #000);
-}
-
-.tabuleiro__aba--ativa .tabuleiro__aba-contagem {
-  background: var(--cor-coluna, var(--painel-lateral));
-  color: #fff;
-}
-
-/* ---------- Botao de tela cheia ---------- */
-
-/* Botao solto, nao segmento: e uma acao da tela, nao um modo de visualizacao. */
-.tabuleiro__cheia {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  white-space: nowrap;
-  padding: 7px 12px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: var(--painel-superficie);
-  color: var(--painel-fraco);
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.tabuleiro__cheia:hover {
-  color: var(--painel-texto);
-  border-color: #cfd3e2;
-}
-
-.tabuleiro__cheia svg {
-  width: 14px;
-  height: 14px;
-}
-
-.tabuleiro__cheia--ativa,
-.tabuleiro__cheia--ativa:hover {
-  color: var(--cor-destaque);
-  border-color: color-mix(in srgb, var(--cor-destaque) 45%, #fff);
-  background: color-mix(in srgb, var(--cor-destaque) 6%, #fff);
-}
-
-@media (max-width: 1024px) {
-  /* No celular/tablet o botão sobe para o canto do título: assim ele não
-     empurra os seletores para uma linha só dele. */
-  .tabuleiro__topo {
-    position: relative;
-  }
-
-  .tabuleiro__topo > div:first-child {
-    padding-right: 44px;
-  }
-
-  /* Os controles ganham linha própria. Sem isso eles dividem a linha com o
-     botão absoluto de tela cheia — que fica por cima do "Novo pedido". */
-  .tabuleiro__controles {
-    flex-basis: 100%;
-    justify-content: flex-start;
-  }
-
-  .tabuleiro__cheia {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 8px;
-  }
-}
-
-@media (max-width: 620px) {
-  /* Só o ícone: o texto empurraria o seletor de visão para fora. */
-  .tabuleiro__cheia span {
+  .ficha__detalhes-rotulo--curto {
     display: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 640px) {
+  .tabuleiro {
+    padding: 16px 16px 100px;
+  }
+
+  /* No celular o cartão mantém o mesmo respiro lateral e vertical, mas sem
+     o espaço extra que o tablet tem de sobra. */
+  .ficha {
+    padding: 12px;
+  }
+
+  /* No celular as abas de navegador ficam um pouco mais estreitas para as
+     cinco etapas caberem sem corte. A coluna continua saindo de dentro da
+     aba ativa, com o mesmo fundo no encontro. */
+  .tabuleiro__movel {
+    margin-top: 10px;
+  }
+
+  .tabuleiro__aba {
+    gap: 3px;
+    min-width: 0;
+    padding: 3px 3px 0;
+    font-size: 12px;
+  }
+
+  .tabuleiro__aba-contagem {
+    font-size: 10.5px;
+  }
+
+  /* No celular a lista continua em uma coluna só; as duas colunas do tablet
+     são só para aproveitar a largura maior. */
+  .tabuleiro__movel .prateleira__corpo {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .tabuleiro__titulo {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  /* O texto de apoio some: no celular o título já diz tudo e o espaço é
+     curto. (O "Carregando pedidos…" também usa a classe, por isso o seletor
+     desce até o bloco do título.) */
+  .tabuleiro__titulo-bloco .tabuleiro__subtitulo {
+    display: none;
+  }
+
+  .tabuleiro__topo {
+    gap: 12px;
+  }
+
+  /* Ajustes da loja numa linha só: rótulos curtos, interruptores menores e
+     o "Copiar link" compacto à direita, dividindo a mesma linha. */
+  .tabuleiro__loja {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 6px 10px;
+  }
+
+  .tabuleiro__loja-linha {
+    flex: none;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .tabuleiro__loja-linha + .tabuleiro__loja-linha {
+    border-top: 0;
+    padding-left: 8px;
+    border-left: 1px solid var(--cor-borda);
+  }
+
+  .tabuleiro__loja-longo {
+    display: none;
+  }
+
+  .tabuleiro__loja-curto {
+    display: inline;
+  }
+
+  .tabuleiro__loja-texto strong {
+    font-size: 11.5px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .tabuleiro__loja .painel-interruptor {
+    padding: 6px 0;
+  }
+
+  .tabuleiro__loja .painel-interruptor__trilho {
+    width: 32px;
+    height: 20px;
+  }
+
+  .tabuleiro__loja .painel-interruptor__trilho::after {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tabuleiro__loja .painel-interruptor[aria-pressed='true'] .painel-interruptor__trilho::after {
+    transform: translateX(12px);
+  }
+
+  .tabuleiro__controles {
+    width: 100%;
+  }
+
+  .tabuleiro__controles .painel-botao {
+    flex: 1;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja {
+    height: 32px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja .painel-botao__icone {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* O aviso de quadro vazio respira menos no celular para caber inteiro na
+     primeira dobra, com título e texto proporcionais à largura. */
+  .tabuleiro__aviso {
+    margin-top: 14px;
+    padding: 24px 16px;
+  }
+
+  .tabuleiro__aviso-titulo {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .tabuleiro__aviso-texto {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
   .tabuleiro__cheia {
-    transition: none;
-  }
-}
-
-/* ---------- Modal de editar pedido ---------- */
-
-.editar {
-  width: min(640px, calc(100vw - 28px));
-  max-height: calc(100vh - 40px);
-  padding: 0;
-  border: 0;
-  border-radius: 16px;
-  background: var(--painel-superficie);
-  color: var(--painel-texto);
-  box-shadow: 0 30px 90px -30px rgba(15, 18, 30, 0.55);
-}
-
-.editar::backdrop {
-  background: rgba(16, 18, 28, 0.45);
-}
-
-.editar__caixa {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 40px);
-}
-
-.editar__topo {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--painel-borda);
-}
-
-.editar__titulo {
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-.editar__subtitulo {
-  margin-top: 3px;
-  font-size: 12.5px;
-  color: var(--painel-fraco);
-}
-
-.editar__fechar {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--painel-fraco);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.editar__fechar:hover {
-  background: #eef0f6;
-  color: var(--painel-texto);
-}
-
-.editar__corpo {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.editar__grupo {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.editar__legenda {
-  padding: 0;
-  margin-bottom: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
-}
-
-.editar__linha {
-  display: flex;
-  gap: 10px;
-}
-
-.editar__linha--endereco .editar__campo--largo {
-  flex: 3;
-}
-
-.editar__linha--endereco .editar__campo--curto {
-  flex: 1;
-  min-width: 84px;
-}
-
-.editar__campo {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.editar__rotulo {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--painel-fraco);
-}
-
-.editar__campo input,
-.editar__campo textarea {
-  width: 100%;
-  padding: 9px 11px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  font-family: var(--fonte);
-  font-size: 13.5px;
-  color: var(--painel-texto);
-  resize: vertical;
-}
-
-.editar__campo input:focus,
-.editar__campo textarea:focus {
-  outline: none;
-  border-color: var(--cor-destaque);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-destaque) 15%, transparent);
-}
-
-.editar__fixo {
-  font-size: 12px;
-  color: var(--painel-fraco);
-}
-
-.editar__itens {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.editar__item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: #fafbfd;
-}
-
-.editar__item-dados {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.editar__item-dados strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.editar__item-dados span {
-  font-size: 11.5px;
-  color: var(--painel-fraco);
-}
-
-.editar__passo {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.editar__passo button {
-  width: 28px;
-  height: 30px;
-  border: 0;
-  background: transparent;
-  color: var(--painel-texto);
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.editar__passo button:hover:not(:disabled) {
-  background: #eef0f6;
-}
-
-.editar__passo button:disabled {
-  color: #c3c7d6;
-  cursor: not-allowed;
-}
-
-.editar__passo span {
-  min-width: 22px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.editar__item-total {
-  min-width: 74px;
-  text-align: right;
-  font-size: 12.5px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.editar__remover {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--painel-fraco);
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.editar__remover:hover:not(:disabled) {
-  background: #fdf2f1;
-  color: var(--cor-erro);
-}
-
-.editar__remover:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.editar__novo {
-  display: flex;
-  gap: 8px;
-}
-
-.editar__novo select {
-  flex: 1;
-  min-width: 0;
-  padding: 9px 11px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  font-family: var(--fonte);
-  font-size: 13px;
-  color: var(--painel-texto);
-}
-
-.editar__adicionar {
-  flex-shrink: 0;
-  padding: 9px 14px;
-  border: 1px solid color-mix(in srgb, var(--cor-destaque) 40%, #fff);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--cor-destaque) 7%, #fff);
-  color: var(--cor-destaque);
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.editar__adicionar:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--cor-destaque) 12%, #fff);
-}
-
-.editar__adicionar:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.editar__totais {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #fafbfd;
-  border: 1px solid var(--painel-borda);
-}
-
-.editar__totais span {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
-  color: var(--painel-fraco);
-}
-
-.editar__totais strong {
-  color: var(--painel-texto);
-  font-variant-numeric: tabular-nums;
-}
-
-.editar__total {
-  padding-top: 7px;
-  border-top: 1px dashed var(--painel-borda);
-  font-size: 14px !important;
-  font-weight: 650;
-  color: var(--painel-texto) !important;
-}
-
-.editar__rodape {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-top: 1px solid var(--painel-borda);
-  flex-wrap: wrap;
-}
-
-.editar__dica {
-  font-size: 11.5px;
-  color: var(--painel-fraco);
-  max-width: 46ch;
-}
-
-.editar__erro {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--cor-erro);
-}
-
-.editar__acoes {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.editar__cancelar,
-.editar__salvar {
-  padding: 9px 16px;
-  border-radius: 9px;
-  font-family: var(--fonte);
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.editar__cancelar {
-  border: 1px solid var(--painel-borda);
-  background: #fff;
-  color: var(--painel-texto);
-}
-
-.editar__cancelar:hover {
-  background: #f4f5f9;
-}
-
-.editar__salvar {
-  border: 1px solid var(--cor-destaque);
-  background: var(--cor-destaque);
-  color: #fff;
-}
-
-.editar__salvar:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-@media (max-width: 620px) {
-  .editar {
-    width: 100vw;
-    max-width: none;
-    max-height: 100vh;
-    height: 100vh;
-    border-radius: 0;
-    margin: 0;
+    flex: none;
   }
 
-  .editar__caixa {
-    max-height: 100vh;
+  /* Busca, tipo e situação numa linha só. Os dois segmentados (com
+     contagem) dão lugar a selects nativos compactos, que abrem o seletor do
+     próprio celular. */
+  .tabuleiro__filtros {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .tabuleiro__busca {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    padding: 0 6px 0 10px;
+    gap: 6px;
+  }
+
+  .tabuleiro__busca-lupa {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tabuleiro__busca input {
+    /* 16px evita o zoom automático do iOS ao focar o campo. */
+    font-size: 16px;
+  }
+
+  .tabuleiro__busca-limpar {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .tabuleiro__busca-divisor,
+  .tabuleiro__avancada,
+  .tabuleiro__tipos,
+  .tabuleiro__situacoes {
+    display: none;
+  }
+
+  .tabuleiro__select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 40px;
+    padding: 0 5px 0 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-10);
+    background: var(--cor-branco);
+    color: var(--cor-preto);
+  }
+
+  .tabuleiro__select:focus-within {
+    border-color: var(--cor-laranja);
+    box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+  }
+
+  .tabuleiro__select--ativo {
+    border-color: var(--cor-laranja);
+    color: var(--cor-laranja-escuro);
+  }
+
+  .tabuleiro__select select {
+    -webkit-appearance: none;
+    appearance: none;
     height: 100%;
+    padding: 0 12px 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    font-weight: var(--peso-medio);
+    line-height: 1;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .tabuleiro__select-seta {
+    position: absolute;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    flex: none;
+    color: var(--cor-preto-fraco);
+    pointer-events: none;
+  }
+
+  .tabuleiro__resumo-busca {
+    margin-top: 10px;
+  }
+
+  .tabuleiro__resultado-topo {
+    flex-wrap: wrap;
+  }
+
+  .tabuleiro__historico-link {
+    margin-left: 0;
+  }
+
+  .tabuleiro__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .historico__resumo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 14px;
+  }
+
+  .historico__numero {
+    order: 1;
+  }
+
+  .historico__cliente {
+    order: 2;
+    flex: 1;
+  }
+
+  .historico__situacao {
+    order: 3;
+  }
+
+  .historico__total {
+    order: 4;
+    margin-left: auto;
+  }
+
+  .historico__seta {
+    order: 5;
+  }
+
+  .historico__data,
+  .historico__tipo {
+    display: none;
+  }
+
+  .historico__filtros {
+    gap: 10px;
+  }
+
+  .historico__campo {
+    flex-basis: 100%;
+  }
+
+  .historico__filtros .segmento {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .painel-modal__topo,
+  .painel-modal__principal,
+  .painel-modal__lateral,
+  .painel-modal__rodape {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .painel-modal__rodape {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .painel-modal__acoes {
+    width: 100%;
+  }
+
+  .painel-modal__acoes .painel-botao {
+    flex: 1;
   }
 
   .editar__linha {
     flex-direction: column;
   }
 
-  .editar__item {
-    flex-wrap: wrap;
+  .editar__campo--largo,
+  .editar__campo--curto {
+    flex: 1;
   }
 
-  .editar__item-dados {
-    flex-basis: 100%;
+  .editar__tipos--pagamento {
+    flex-wrap: nowrap;
+  }
+}
+
+/* ---------- Modais (editar / novo pedido) no celular ----------
+   O modal cabe na tela como uma folha compacta: topo e rodapé enxutos, campos
+   mais baixos, itens em duas linhas (nome em cima; preço, quantidade e total
+   embaixo) e cartões do resumo com menos respiro. A rolagem fica toda no
+   corpo, mantendo o rodapé sempre visível. */
+@media (max-width: 640px) {
+  .editar.painel-modal {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: var(--raio-14);
   }
 
-  .editar__totais span {
+  .editar .editar__caixa {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .editar .painel-modal__topo {
+    gap: 10px;
+    padding: 14px 16px 12px;
+  }
+
+  .editar .painel-modal__titulo {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .editar .painel-modal__subtitulo {
+    margin-top: 1px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .editar .painel-modal__topo .painel-icone-botao {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    margin: -3px -6px 0 0;
+  }
+
+  .editar .painel-modal__corpo {
+    overscroll-behavior: contain;
+  }
+
+  .editar .painel-modal__principal {
+    gap: 14px;
+    padding: 14px 16px 16px;
+  }
+
+  .editar .painel-modal__lateral {
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+
+  .editar .painel-modal__rodape {
+    gap: 8px;
+    padding: 10px 16px 12px;
+  }
+
+  .editar .painel-modal__acoes {
+    gap: 8px;
+  }
+
+  .editar .painel-modal__acoes .painel-botao {
+    min-width: 0;
+    height: 42px;
+    padding: 0 8px;
     font-size: 13px;
   }
 
-  .editar__rodape {
-    flex-direction: column;
-    align-items: stretch;
+  .editar .editar__dica,
+  .editar .editar__erro {
+    font-size: 11.5px;
+    line-height: 16px;
   }
 
-  .editar__acoes {
-    margin-left: 0;
+  .editar .editar__grupo {
+    gap: 8px;
   }
 
-  .editar__cancelar,
-  .editar__salvar {
-    flex: 1;
+  .editar .editar__legenda {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .editar .editar__linha {
+    gap: 8px;
+  }
+
+  .editar .editar__fixo {
+    font-size: 11px;
+    line-height: 17px;
+  }
+
+  .editar .painel-campo {
+    gap: 5px;
+  }
+
+  .editar .painel-campo__rotulo {
+    font-size: 11.5px;
+    line-height: 15px;
+  }
+
+  .editar .painel-campo input,
+  .editar .painel-campo select,
+  .editar .painel-campo textarea {
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: var(--raio-8);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .editar .painel-campo textarea {
+    min-height: 60px;
+  }
+
+  .editar .painel-campo__erro {
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  .editar .editar__tipos {
+    gap: 6px;
+  }
+
+  .editar .editar__tipo {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    padding: 0 8px;
+    border-radius: var(--raio-8);
+    font-size: 12.5px;
+  }
+
+  /* Itens do pedido: o nome ocupa a linha inteira e os controles dividem a
+     de baixo (preço à esquerda, menos/quantidade/mais no meio, total e
+     remover à direita). */
+  .editar .itens-editor {
+    gap: 8px;
+  }
+
+  .editar .itens-editor__titulo {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .editar .itens-editor__vazio {
+    padding: 12px;
+  }
+
+  .editar .itens-editor__lista {
+    gap: 6px;
+  }
+
+  .editar .itens-editor__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'nome nome remover'
+      'preco passo total';
+    align-items: center;
+    gap: 6px 8px;
+    padding: 8px 10px;
+    border-radius: var(--raio-8);
+  }
+
+  .editar .itens-editor__dados {
+    display: contents;
+  }
+
+  .editar .itens-editor__dados strong {
+    grid-area: nome;
+    align-self: center;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .editar .itens-editor__dados span {
+    grid-area: preco;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .editar .itens-editor__passo {
+    grid-area: passo;
+    gap: 2px;
+  }
+
+  .editar .itens-editor__passo button {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .editar .itens-editor__passo span {
+    min-width: 22px;
+    font-size: 13px;
+  }
+
+  .editar .itens-editor__total {
+    grid-area: total;
+    min-width: 0;
+    font-size: 12.5px;
+  }
+
+  .editar .itens-editor__remover {
+    grid-area: remover;
+    justify-self: end;
+    width: 26px;
+    height: 26px;
+  }
+
+  .editar .itens-editor__busca {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--raio-8);
+  }
+
+  .editar .itens-editor__produtos {
+    max-height: 168px;
+  }
+
+  .editar .itens-editor__produto {
+    gap: 8px;
+    padding: 7px 10px;
+  }
+
+  .editar .itens-editor__produto-nome {
+    font-size: 12.5px;
+  }
+
+  .editar .editar__resumo,
+  .editar .editar__bloco {
+    gap: 6px;
+    padding: 12px;
+    border-radius: var(--raio-10);
+  }
+
+  .editar .editar__resumo p {
+    font-size: 11.5px;
+  }
+
+  .editar .editar__resumo p strong {
+    font-size: 12.5px;
+  }
+
+  .editar .editar__resumo .editar__total {
+    padding-top: 6px;
+  }
+
+  .editar .editar__resumo .editar__total strong {
+    font-size: 16px;
+  }
+
+  .editar .editar__valor-fixo {
+    font-size: 12.5px;
   }
 }
 
-/* ---------- Novo pedido: botão do quadro e seletor de tipo ---------- */
+/* Até 389px o cartão aperta um pouco os vãos: o "Copiar link" inteiro ainda
+   cabe ao lado dos interruptores e o divisor mantém o mesmo respiro dos
+   demais itens. */
+@media (max-width: 389px) {
+  .tabuleiro__loja {
+    gap: 6px;
+    padding: 6px 8px;
+  }
 
-.tabuleiro__novo {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  white-space: nowrap;
-  padding: 7px 13px;
-  border: 1px solid var(--cor-destaque);
-  border-radius: 10px;
-  background: var(--cor-destaque);
-  color: #fff;
-  font-family: var(--fonte);
-  font-size: 12.5px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: filter 0.15s ease;
+  .tabuleiro__loja-linha {
+    gap: 6px;
+  }
+
+  .tabuleiro__loja-linha + .tabuleiro__loja-linha {
+    padding-left: 6px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja {
+    padding: 0 8px;
+    gap: 5px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja .painel-botao__icone {
+    width: 13px;
+    height: 13px;
+  }
 }
 
-.tabuleiro__novo:hover {
-  filter: brightness(1.06);
+@media (max-width: 360px) {
+  /* Em até 360px o botão perde o "link" e reserva a largura do "Copiado!"
+     para o texto do aviso não empurrar os interruptores. */
+  .tabuleiro__copiar-link {
+    display: none;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja {
+    min-width: 93px;
+  }
+
+  /* Cinco etapas em 360px: o respiro lateral e o vão das abas encolhem um
+     ponto para "Preparo 1" não raspar a borda da aba. */
+  .tabuleiro__aba {
+    gap: 2px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  /* No cartão de 360px os atalhos e o rótulo "Detalhes" encolhem juntos
+     para continuarem na mesma linha. */
+  .ficha__barra {
+    gap: 4px;
+  }
+
+  .ficha__acao-icone {
+    width: 36px;
+  }
+
+  /* Em telas estreitas o item do pedido aperta os controles um ponto para o
+     preço unitário caber à esquerda sem encostar no botão de menos. */
+  .editar .itens-editor__item {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .editar .itens-editor__passo button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .editar .itens-editor__passo span {
+    min-width: 18px;
+    font-size: 12px;
+  }
+
+  .editar .itens-editor__total {
+    font-size: 12px;
+  }
 }
 
-.tabuleiro__novo svg {
-  width: 14px;
-  height: 14px;
+/* Em 355px para baixo os rótulos e o botão encolhem um ponto para o cartão
+   manter vãos regulares entre interruptores, divisor e botão. */
+@media (max-width: 355px) {
+  .tabuleiro__loja {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .tabuleiro__loja-linha {
+    gap: 5px;
+  }
+
+  .tabuleiro__loja-linha + .tabuleiro__loja-linha {
+    padding-left: 5px;
+  }
+
+  .tabuleiro__loja-texto strong {
+    font-size: 11px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja {
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11px;
+    min-width: 84px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja .painel-botao__icone {
+    width: 12px;
+    height: 12px;
+  }
 }
 
-.tabuleiro__novo:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--cor-destaque) 55%, #fff);
-  outline-offset: 2px;
+@media (max-width: 420px) {
+  /* Em 320px os três filtros de situação não cabem com o respiro original.
+     Fonte e espaçamento menores mantêm os três visíveis sem rolagem. */
+  .tabuleiro__situacoes .painel-seg__botao {
+    gap: 2px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .tabuleiro__situacoes .painel-seg__contagem {
+    font-size: 11px;
+  }
+
+  /* Em telas muito estreitas o ponto também encolhe para os três filtros
+     caberem sem rolagem lateral. */
+  .tabuleiro__ponto-situacao {
+    width: 5px;
+    height: 5px;
+  }
 }
 
-.editar__campo select {
-  width: 100%;
-  padding: 9px 11px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  font-family: var(--fonte);
-  font-size: 13.5px;
-  color: var(--painel-texto);
-}
+@media (max-width: 340px) {
+  /* Em 320px os cinco nomes com a contagem não caberiam na mesma linha;
+     a fonte encolhe um ponto para todas as etapas continuarem inteiras,
+     sem corte nem rolagem. */
+  .tabuleiro__aba {
+    gap: 2px;
+    padding: 3px 2px 0;
+    font-size: 11px;
+  }
 
-.editar__campo select:focus {
-  outline: none;
-  border-color: var(--cor-destaque);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-destaque) 15%, transparent);
-}
+  .tabuleiro__aba-contagem {
+    font-size: 10px;
+  }
 
-.editar__tipos {
-  display: flex;
-  gap: 8px;
-}
+  /* Em 320px o cartão não comporta o rótulo "Detalhes" ao lado dos cinco
+     atalhos: as células e o botão encolhem para a linha fechar sem corte
+     nem rolagem. O botão de detalhes vira só o ícone, com borda própria. */
+  .ficha__barra {
+    gap: 4px;
+  }
 
-.editar__tipo {
-  flex: 1;
-  padding: 10px 12px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--painel-fraco);
-  font-family: var(--fonte);
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
+  .ficha__acao-icone {
+    width: 34px;
+  }
 
-.editar__tipo:hover {
-  color: var(--painel-texto);
-  border-color: #cfd3e2;
-}
+  .ficha__detalhes-botao {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-8);
+    background: var(--cor-branco);
+  }
 
-.editar__tipo--ativo,
-.editar__tipo--ativo:hover {
-  color: var(--cor-destaque);
-  border-color: color-mix(in srgb, var(--cor-destaque) 45%, #fff);
-  background: color-mix(in srgb, var(--cor-destaque) 8%, #fff);
+  .ficha__detalhes-rotulo--curto {
+    display: none;
+  }
+
+  /* Em 320px o respiro lateral e o padding do botão fecham mais um pouco
+     para a linha continuar inteira, inclusive durante o "Copiado!". */
+  .tabuleiro__loja {
+    padding: 6px 4px;
+  }
+
+  .tabuleiro__loja .tabuleiro__copiar--loja {
+    padding: 0 4px;
+    gap: 3px;
+    min-width: 77px;
+  }
+
+  /* Em 320px o aviso encolhe padding e fonte para o texto não ficar
+     espremido em muitas linhas. */
+  .tabuleiro__aviso {
+    padding: 20px 12px;
+  }
+
+  .tabuleiro__aviso-titulo {
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .tabuleiro__aviso-texto {
+    font-size: 13px;
+    line-height: 19px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tabuleiro__novo,
-  .editar__tipo {
+  .ficha,
+  .ficha__detalhes-seta,
+  .historico__seta {
     transition: none;
   }
 }
-
-/* ---------- Histórico no celular ---------- */
-
-@media (max-width: 720px) {
-  /* Empilhado, o campo de busca vem primeiro e ocupa a largura toda.
-     Sem o wrap: em coluna, o wrap faz o Chrome medir os filhos pelo
-     conteúdo (322px em tela de 320) e esticar a página. */
-  .historico__filtros {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-  }
-
-  .historico__campo {
-    flex: 0 0 auto;
-    max-width: none;
-  }
-
-  /* Segmento com quatro opções não cabe em 360px: rola na horizontal
-     dentro dele mesmo, sem esticar a página. */
-  .historico__filtros .segmento {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .historico__filtros .segmento::-webkit-scrollbar {
-    display: none;
-  }
-
-  .historico__filtros .segmento__botao {
-    flex: 0 0 auto;
-  }
-
-  .historico__lista {
-    padding: 0 12px;
-  }
-
-  /* Duas linhas: identificação em cima, data/situação/total embaixo.
-     O tipo do pedido sai — no celular o espaço vale mais que a etiqueta. */
-  .historico__resumo {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      'numero cliente cliente seta'
-      'data situacao total total';
-    gap: 4px 10px;
-    padding: 12px 0;
-  }
-
-  .historico__tipo {
-    display: none;
-  }
-
-  .historico__data {
-    align-self: center;
-  }
-
-  .historico__total {
-    align-self: center;
-  }
-}
-
-

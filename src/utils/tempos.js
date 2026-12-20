@@ -4,10 +4,9 @@
  * Cada etapa do pedido tem um prazo, em minutos. O padrão vale para toda loja
  * nova; o lojista muda o dele em Configurações (a API guarda por loja).
  *
- * O quadro mostra duas contagens crescentes por pedido:
- *   - tempo na tela: desde que o pedido chegou (criadoEm);
- *   - tempo na etapa: desde que ele entrou no status atual (marco da etapa).
- * Quem tem prazo é a etapa: quando ela estoura, o chip fica vermelho.
+ * O cartão do quadro mostra o tempo total em andamento (desde criadoEm).
+ * O prazo por etapa continua valendo para o dashboard e para os alertas:
+ * quando a etapa estoura, o painel destaca o pedido.
  *
  * Pedido antigo, sem marco gravado, cai no atualizadoEm — nunca fica sem
  * contador.
@@ -97,6 +96,33 @@ export function formatarContagem(segundos) {
   }
 
   return `${String(minutos).padStart(2, '0')}:${String(resto).padStart(2, '0')}`
+}
+
+/**
+ * Idade do pedido em texto curto, como o card mostra: "agora", "há 2 min",
+ * "há 1 h 05 min", "há 2 dias".
+ */
+export function formatarIdade(segundos) {
+  const total = Math.max(0, Math.round(segundos))
+
+  if (total < 60) return 'agora'
+
+  const minutos = Math.floor(total / 60)
+
+  if (minutos < 60) return `há ${minutos} min`
+
+  const horas = Math.floor(minutos / 60)
+  const resto = minutos % 60
+
+  if (horas < 24) {
+    return resto > 0
+      ? `há ${horas} h ${String(resto).padStart(2, '0')} min`
+      : `há ${horas} h`
+  }
+
+  const dias = Math.floor(horas / 24)
+
+  return `há ${dias} ${dias === 1 ? 'dia' : 'dias'}`
 }
 
 /** Quanto tempo um pedido pode levar no total, somando todas as etapas. */
