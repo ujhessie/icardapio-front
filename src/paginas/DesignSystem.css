@@ -714,6 +714,50 @@
   max-width: 380px;
 }
 
+/* ---------- Cardápio v2 (exemplos vivos da tela de Cardápio) ---------- */
+
+.ds-demo--transborda {
+  overflow: visible;
+}
+
+.ds-demo--transborda .ds-demo__topo {
+  border-radius: var(--raio) var(--raio) 0 0;
+}
+
+.ds-demo--transborda .ds-demo__palco {
+  border-radius: 0 0 var(--raio) var(--raio);
+}
+
+.ds-cardapio-filtros {
+  margin-top: 0;
+}
+
+/* No exemplo os chips quebram linha em vez de virar trilha rolável. */
+.ds-demo .cardapio-chips {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.ds-palco-cardapio {
+  min-height: 240px;
+  padding-bottom: 48px;
+}
+
+.ds-palco-cardapio--menu {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-right: 56px;
+}
+
+.ds-lista-demo.cardapio-lista {
+  width: 100%;
+  margin-top: 0;
+}
+
 /* ---------- Acessibilidade e checklist ---------- */
 
 .ds-lista {

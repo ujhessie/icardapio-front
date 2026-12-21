@@ -15,7 +15,8 @@ const FORMATOS = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 
 // Erro de formato resolvido antes de gastar rede: o seletor de arquivo já
 // filtra, mas arrastar e soltar ou trocar a extensão passa por aqui.
-function conferirArquivo(arquivo) {
+// `limiteMb` permite um teto menor em campos específicos (capa de categoria).
+function conferirArquivo(arquivo, limiteMb = LIMITE_MB) {
   if (!arquivo) {
     throw new Error('Nenhum arquivo escolhido.')
   }
@@ -24,9 +25,9 @@ function conferirArquivo(arquivo) {
     throw new Error('Formato não aceito. Use JPG, PNG, WebP ou AVIF.')
   }
 
-  if (arquivo.size > LIMITE_BYTES) {
+  if (arquivo.size > limiteMb * 1024 * 1024) {
     const tamanho = (arquivo.size / 1024 / 1024).toFixed(1).replace('.', ',')
-    throw new Error(`Imagem de ${tamanho} MB. O limite é ${LIMITE_MB} MB.`)
+    throw new Error(`Imagem de ${tamanho} MB. O limite é ${limiteMb} MB.`)
   }
 }
 
@@ -79,8 +80,8 @@ function enviarComProgresso(url, corpo, aoProgredir) {
  * `tipo` decide a pasta e o tratamento (produto, logo, capa) — quem escolhe é
  * a API, não o navegador.
  */
-export async function enviarImagem(arquivo, { tipo, aoProgredir } = {}) {
-  conferirArquivo(arquivo)
+export async function enviarImagem(arquivo, { tipo, aoProgredir, limiteMb = LIMITE_MB } = {}) {
+  conferirArquivo(arquivo, limiteMb)
 
   const assinatura = await requisitar('/uploads/assinatura', {
     method: 'POST',

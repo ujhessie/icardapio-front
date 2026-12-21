@@ -27,3 +27,17 @@ export function paraReais(centavos = 0) {
 export function formatarDinheiro(centavos = 0) {
   return `R$ ${paraReais(centavos)}`
 }
+
+/*
+ * Preço que o cliente paga: o promocional quando existe e é menor que o
+ * normal, senão o normal. Mesma regra do back (lib/preco.js), usada no
+ * cardápio público, no carrinho e no pedido lançado pelo painel.
+ */
+export function precoEfetivo(produto) {
+  const preco = produto?.preco ?? 0
+  const promocional = produto?.precoPromocional
+
+  return Number.isInteger(promocional) && promocional >= 0 && promocional < preco
+    ? promocional
+    : preco
+}

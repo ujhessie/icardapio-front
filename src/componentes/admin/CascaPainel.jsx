@@ -38,7 +38,8 @@ const MENU_LOJA = [
     icone: 'cardapio',
     sub: [
       { para: '/admin/cardapio/itens', rotulo: 'Itens' },
-      { para: '/admin/cardapio/categorias', rotulo: 'Categorias' },
+      { para: '/admin/cardapio/adicionais', rotulo: 'Adicionais' },
+      { para: '/admin/cardapio/destaques', rotulo: 'Destaques' },
     ],
   },
   {

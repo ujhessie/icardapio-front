@@ -1,0 +1,2458 @@
+/*
+ * Cardápio — design v2.
+ *
+ * Mesma linguagem do painel: fundo creme, superfície branca, borda fina e
+ * laranja só na ação. A tela é uma só para itens e categorias:
+ *
+ * - Desktop (> 1024px): lista branca com cabeçalho de categoria e linhas de
+ *   88px, arrastáveis pelo mouse.
+ * - Tablet (641–1024px): cada categoria tem um cabeçalho creme e os produtos
+ *   viram cartões em duas colunas (foto larga no topo).
+ * - Celular (≤ 640px): cartões horizontais em uma coluna (foto 88px à
+ *   esquerda; nome, preço e interruptor no meio; editar e "…" numa coluna à
+ *   direita, centralizada).
+ *
+ * Os modais seguem o mesmo recorte: janela central no desktop, mais estreita
+ * no tablet e folha que sobe do rodapé no celular.
+ */
+
+.cardapio {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 48px 48px;
+  color: var(--cor-preto);
+}
+
+.cardapio button,
+.cardapio a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cardapio-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cardapio-so-movel {
+  display: none;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.cardapio__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.cardapio__titulo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cardapio__titulo {
+  color: var(--cor-preto);
+  font-size: 26px;
+  font-weight: var(--peso-semi);
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+
+.cardapio__subtitulo {
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.cardapio__subtitulo--contagem {
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardapio__acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.cardapio__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-10);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cardapio__botao:hover {
+  text-decoration: none;
+}
+
+.cardapio__botao:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.cardapio__botao svg {
+  flex: none;
+}
+
+.cardapio__botao--claro {
+  border-color: var(--cor-borda);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+}
+
+.cardapio__botao--claro:hover {
+  border-color: var(--cor-cinza-claro);
+  background: #fbfbfa;
+}
+
+.cardapio__botao--laranja {
+  border-color: var(--cor-laranja);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+}
+
+.cardapio__botao--laranja:hover {
+  border-color: var(--cor-laranja-escuro);
+  background: var(--cor-laranja-escuro);
+}
+
+/* ---------- Busca e status ---------- */
+
+.cardapio__filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cardapio-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: text;
+}
+
+.cardapio-busca:focus-within {
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+}
+
+.cardapio-busca__icone {
+  flex: none;
+  color: var(--cor-preto-fraco);
+}
+
+.cardapio-busca input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  outline: none;
+}
+
+.cardapio-busca input::placeholder {
+  color: var(--cor-preto-fraco);
+  opacity: 1;
+}
+
+.cardapio-busca input::-webkit-search-cancel-button,
+.cardapio-busca input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cardapio-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-width: 297px;
+  height: 44px;
+  padding: 3px;
+  border-radius: var(--raio-10);
+  background: var(--cor-fundo-coluna);
+}
+
+.cardapio-status__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  line-height: 16px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cardapio-status__botao:hover:not(.cardapio-status__botao--ativo) {
+  color: var(--cor-preto);
+}
+
+.cardapio-status__botao:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: -2px;
+}
+
+.cardapio-status__botao--ativo {
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font-weight: var(--peso-semi);
+  box-shadow: 0 1px 2px rgba(11, 11, 11, 0.06);
+}
+
+.cardapio-status__contagem {
+  color: var(--cor-laranja);
+  font-size: 11px;
+  font-weight: var(--peso-semi);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Chips de categoria ---------- */
+
+.cardapio-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cardapio-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cardapio-chip:hover {
+  border-color: var(--cor-cinza-claro);
+  color: var(--cor-preto);
+}
+
+.cardapio-chip:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.cardapio-chip__contagem {
+  color: var(--cor-laranja);
+  font-size: 11px;
+  font-weight: var(--peso-semi);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardapio-chip--ativo,
+.cardapio-chip--ativo:hover {
+  padding: 0 12px 0 16px;
+  border-color: var(--cor-preto);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font-weight: var(--peso-semi);
+}
+
+.cardapio-chip--ativo .cardapio-chip__contagem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+}
+
+.cardapio-chip__estrela {
+  flex: none;
+  color: var(--cor-laranja);
+}
+
+.cardapio-chip--nova {
+  gap: 6px;
+  border-color: var(--cor-laranja);
+  color: var(--cor-laranja);
+}
+
+.cardapio-chip--nova:hover {
+  border-color: var(--cor-laranja);
+  background: #fdeee3;
+  color: var(--cor-laranja-escuro);
+}
+
+.cardapio-chip--todos {
+  order: 0;
+}
+
+.cardapio-chip--categoria {
+  order: 1;
+}
+
+.cardapio-chip--destaques {
+  order: 2;
+}
+
+.cardapio-chip--nova {
+  order: 3;
+}
+
+/* ---------- Avisos, esqueleto e vazio ---------- */
+
+.cardapio-retorno {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--raio-10);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.cardapio-retorno--erro {
+  background: rgba(180, 55, 44, 0.09);
+  color: var(--cor-erro);
+}
+
+.cardapio-retorno__acao {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--peso-semi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cardapio-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+}
+
+.cardapio-esqueleto span {
+  display: block;
+  height: 64px;
+  border-radius: var(--raio-10);
+  background: linear-gradient(90deg, #f3f3f1 25%, #e9e6df 37%, #f3f3f1 63%);
+  background-size: 400% 100%;
+  animation: cardapio-brilho 1.4s ease infinite;
+}
+
+.cardapio-esqueleto .cardapio-esqueleto__cabecalho {
+  height: 48px;
+  background: var(--cor-fundo-painel);
+  animation: none;
+}
+
+@keyframes cardapio-brilho {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.cardapio-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 44px 24px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+  text-align: center;
+}
+
+.cardapio-vazio__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--cor-fundo-painel);
+  color: var(--cor-preto-fraco);
+}
+
+.cardapio-vazio__titulo {
+  color: var(--cor-preto);
+  font-size: 18px;
+  font-weight: var(--peso-semi);
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+
+.cardapio-vazio__texto {
+  max-width: 48ch;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.cardapio-vazio .painel-botao {
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+/* ---------- Lista e grupos (desktop) ---------- */
+
+.cardapio-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+  padding: 8px 0;
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+}
+
+.cardapio-grupo {
+  min-width: 0;
+}
+
+.cardapio-grupo--oculta .cardapio-itens,
+.cardapio-grupo--oculta .cardapio-grupo__vazio {
+  opacity: 0.55;
+}
+
+.cardapio-grupo__vazio {
+  margin: 0;
+  padding: 22px 16px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ---------- Cabeçalho da categoria ---------- */
+
+.cardapio-cat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px 0 16px;
+  background: var(--cor-fundo-painel);
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.cardapio-cat__alca,
+.cardapio-item__alca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--cor-cinza-claro);
+}
+
+.cardapio-cat__alca {
+  width: 10px;
+}
+
+.cardapio-cat[draggable='true'] .cardapio-cat__alca,
+.cardapio-item[draggable='true'] .cardapio-item__alca {
+  cursor: grab;
+}
+
+.cardapio-cat[draggable='true']:active .cardapio-cat__alca,
+.cardapio-item[draggable='true']:active .cardapio-item__alca {
+  cursor: grabbing;
+}
+
+.cardapio-cat__capa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--raio-8);
+  background: var(--cor-fundo-coluna);
+  color: var(--cor-preto-fraco);
+  overflow: hidden;
+}
+
+.cardapio-cat__capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardapio-cat__texto {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cardapio-cat__nome {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cor-preto);
+  font-size: 15px;
+  font-weight: var(--peso-semi);
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardapio-cat__meta {
+  flex: none;
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardapio-cat__visivel {
+  flex: none;
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.cardapio-cat__acoes,
+.cardapio-item__acoes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+/* ---------- Produto: linha no desktop ---------- */
+
+.cardapio-itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardapio-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 0 12px 0 16px;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cardapio-item + .cardapio-item {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.cardapio-item__alca {
+  width: 10px;
+}
+
+.cardapio-item__foto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: var(--raio-10);
+  background: var(--cor-fundo-coluna);
+  color: var(--cor-cinza-claro);
+  overflow: hidden;
+}
+
+.cardapio-item__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardapio-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cardapio-item__nome {
+  margin: 0;
+  overflow: hidden;
+  color: var(--cor-preto);
+  font-size: 15px;
+  font-weight: var(--peso-semi);
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardapio-item__desc {
+  overflow: hidden;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardapio-item__selos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cardapio-item__selos--desktop {
+  margin-top: 2px;
+}
+
+.cardapio-item__selos--compacto {
+  display: none;
+}
+
+.cardapio-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--raio-pilula);
+  font-size: 10px;
+  font-weight: var(--peso-semi);
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.cardapio-selo--destaque {
+  padding: 0 7px 0 6px;
+  background: #fdeee3;
+  color: var(--cor-laranja-escuro);
+}
+
+.cardapio-selo--indisponivel {
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+}
+
+.cardapio-item__preco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  flex: none;
+  color: var(--cor-preto);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardapio-item__preco-atual {
+  font-size: 15px;
+  font-weight: var(--peso-semi);
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.cardapio-item__preco-antigo {
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.cardapio-item__rodape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.cardapio-item__estado {
+  display: none;
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  line-height: 16px;
+}
+
+/* ---------- Arrastar para reordenar ---------- */
+
+.cardapio-item--arrastando,
+.cardapio-cat--arrastando {
+  opacity: 0.45;
+}
+
+.cardapio-item[data-sobre='antes'],
+.cardapio-cat[data-sobre='antes'] {
+  box-shadow: inset 0 2px 0 0 var(--cor-laranja);
+}
+
+.cardapio-item[data-sobre='depois'],
+.cardapio-cat[data-sobre='depois'] {
+  box-shadow: inset 0 -2px 0 0 var(--cor-laranja);
+}
+
+/* ---------- Interruptor, ícone-botão e menu "…" ---------- */
+
+.cardapio-toggle {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: #d6d6d0;
+  transition: background 0.18s ease;
+}
+
+.cardapio-toggle__botao {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cor-branco);
+  box-shadow: 0 1px 2px rgba(11, 11, 11, 0.25);
+  transition: transform 0.18s ease;
+}
+
+.cardapio-toggle--ligado {
+  background: var(--cor-laranja);
+}
+
+.cardapio-toggle--ligado .cardapio-toggle__botao {
+  transform: translateX(18px);
+}
+
+.cardapio-toggle:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.cardapio-toggle:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.cardapio-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cardapio-icone:hover {
+  border-color: var(--cor-cinza-claro);
+  background: var(--cor-cinza-fundo);
+}
+
+.cardapio-icone:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.cardapio-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cardapio-menu--aberto {
+  z-index: 40;
+}
+
+.cardapio-menu__gatilho {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto);
+  transition: background 0.15s ease;
+}
+
+.cardapio-menu__gatilho:hover {
+  background: var(--cor-cinza-fundo);
+}
+
+.cardapio-menu__gatilho:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 1px;
+}
+
+.cardapio-menu__lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 204px;
+  padding: 6px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-branco);
+  box-shadow:
+    0 18px 40px -16px rgba(11, 11, 11, 0.35),
+    0 2px 6px rgba(11, 11, 11, 0.06);
+}
+
+.cardapio-menu--cima .cardapio-menu__lista {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.cardapio-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cardapio-menu__item:hover:not(:disabled),
+.cardapio-menu__item:focus-visible {
+  outline: none;
+  background: var(--cor-cinza-fundo);
+}
+
+.cardapio-menu__item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cardapio-menu__item--perigo {
+  color: var(--cor-erro);
+}
+
+.cardapio-menu__item--perigo:hover:not(:disabled),
+.cardapio-menu__item--perigo:focus-visible {
+  background: rgba(180, 55, 44, 0.08);
+}
+
+.cardapio-menu__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.cardapio-menu__divisor {
+  height: 1px;
+  margin: 4px 2px;
+  border: 0;
+  background: var(--cor-borda);
+}
+
+/* ---------- Aviso flutuante (toast) ---------- */
+
+.cardapio-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--raio-12);
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font-size: 13px;
+  line-height: 19px;
+  box-shadow: 0 18px 40px -16px rgba(11, 11, 11, 0.5);
+  animation: cardapio-toast-entra 0.2s ease;
+}
+
+.cardapio-toast--erro {
+  background: var(--cor-erro);
+}
+
+.cardapio-toast__fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--cor-branco);
+}
+
+.cardapio-toast__fechar:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+@keyframes cardapio-toast-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+ * MODAIS (produto, categoria e confirmação de exclusão)
+ * ============================================================ */
+
+.cardapio-modal.painel-modal,
+.cardapio-dialogo.painel-modal {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--cor-branco);
+  overflow: hidden;
+}
+
+.cardapio-modal.painel-modal {
+  max-height: min(860px, calc(100vh - 48px));
+  max-height: min(860px, calc(100dvh - 48px));
+  border-radius: var(--raio-22);
+}
+
+.cardapio-modal--produto.painel-modal {
+  width: min(900px, calc(100vw - 48px));
+}
+
+.cardapio-modal--categoria.painel-modal {
+  width: min(560px, calc(100vw - 48px));
+}
+
+.cardapio-modal__caixa {
+  max-height: min(860px, calc(100vh - 48px));
+  max-height: min(860px, calc(100dvh - 48px));
+  overflow: hidden;
+  background: var(--cor-branco);
+}
+
+.cardapio-modal__alca {
+  display: none;
+}
+
+.cardapio-modal .painel-modal__topo {
+  align-items: flex-start;
+  gap: 16px;
+  flex: none;
+  padding: 22px 32px;
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-branco);
+}
+
+.cardapio-modal__titulo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cardapio-modal .painel-modal__titulo {
+  color: var(--cor-preto);
+  font-size: 20px;
+  font-weight: var(--peso-semi);
+  line-height: 27px;
+  letter-spacing: -0.02em;
+}
+
+.cardapio-modal .painel-modal__subtitulo {
+  margin-top: 0;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.cardapio-modal__fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cardapio-modal__fechar:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+  background: var(--cor-cinza-fundo);
+}
+
+.cardapio-modal__fechar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cardapio-modal__erro {
+  flex: none;
+  margin: 12px 32px 0;
+  padding: 10px 12px;
+  border-radius: var(--raio-10);
+  background: rgba(180, 55, 44, 0.09);
+  color: var(--cor-erro);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: var(--peso-medio);
+}
+
+.cardapio-modal .painel-modal__rodape {
+  justify-content: flex-end;
+  gap: 12px;
+  flex: none;
+  padding: 14px 32px;
+  border-top: 1px solid var(--cor-borda);
+  background: var(--cor-branco);
+}
+
+.cardapio-modal__acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cardapio-modal__cancelar.painel-botao {
+  width: 120px;
+  height: 48px;
+  flex: none;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+}
+
+.cardapio-modal__salvar.painel-botao {
+  min-width: 200px;
+  height: 48px;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+}
+
+/* ---------- Campos do cardápio ---------- */
+
+.cardapio-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cardapio-rotulo {
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
+  letter-spacing: 0.04em;
+}
+
+.cardapio-entrada {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cardapio-entrada::placeholder {
+  color: var(--cor-cinza-claro);
+  opacity: 1;
+}
+
+.cardapio-entrada:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+}
+
+.cardapio-entrada:focus {
+  outline: none;
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.16);
+}
+
+.cardapio-entrada:disabled {
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  cursor: not-allowed;
+}
+
+.cardapio-campo--erro .cardapio-entrada {
+  border-color: var(--cor-erro);
+}
+
+.cardapio-campo--erro .cardapio-entrada:focus {
+  border-color: var(--cor-erro);
+  box-shadow: 0 0 0 3px rgba(180, 55, 44, 0.14);
+}
+
+.cardapio-entrada--area {
+  height: 96px;
+  padding: 11px 12px;
+  line-height: 19px;
+  resize: none;
+}
+
+.cardapio-campo__erro {
+  color: var(--cor-erro);
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  line-height: 15px;
+}
+
+.cardapio-select {
+  position: relative;
+  display: block;
+}
+
+.cardapio-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cardapio-select__seta {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: var(--cor-preto-fraco);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.cardapio-moeda {
+  position: relative;
+  display: block;
+}
+
+.cardapio-moeda__prefixo {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.cardapio-moeda .cardapio-entrada {
+  padding-left: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardapio-nota {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: var(--raio-10);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.cardapio-ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.cardapio-modal__ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.cardapio-ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 57px;
+}
+
+.cardapio-ajuste__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.cardapio-ajuste__rotulo {
+  color: var(--cor-preto);
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
+}
+
+.cardapio-ajuste__ajuda {
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.cardapio-arquivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cardapio-botao-leve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cardapio-botao-leve:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+  background: var(--cor-cinza-fundo);
+}
+
+.cardapio-botao-leve:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Modal de produto: estrutura no desktop ---------- */
+
+.cardapio-modal--produto .cardapio-modal__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'campos lado'
+    'nota lado';
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cardapio-modal--produto .cardapio-modal__campos {
+  grid-area: campos;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  padding: 32px 32px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cardapio-modal--produto .cardapio-nota {
+  grid-area: nota;
+  margin: 22px 32px 32px;
+}
+
+.cardapio-modal--produto .cardapio-modal__lado {
+  grid-area: lado;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 32px;
+  background: var(--cor-fundo-painel);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cardapio-modal__linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cardapio-modal__divisor {
+  height: 1px;
+  flex: none;
+  margin: 0;
+  border: 0;
+  background: var(--cor-borda);
+}
+
+/* Foto do produto */
+
+.cardapio-foto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardapio-foto__quadro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 336 / 212;
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-cinza-fundo);
+  overflow: hidden;
+}
+
+.cardapio-foto__quadro--cheia {
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-coluna);
+}
+
+.cardapio-foto__quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardapio-foto__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.cardapio-foto__envio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(11, 11, 11, 0.62);
+  color: var(--cor-branco);
+}
+
+.cardapio-foto__envio-texto {
+  font-size: 11px;
+  font-weight: var(--peso-medio);
+  line-height: 16px;
+}
+
+.cardapio-foto__trilho {
+  display: block;
+  width: 140px;
+  max-width: 70%;
+  height: 4px;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.cardapio-foto__barra {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-branco);
+  transition: width 0.15s ease;
+}
+
+.cardapio-foto__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardapio-foto__escolher {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cardapio-foto__remover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  height: 40px;
+  flex: none;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio-10);
+  background: transparent;
+  color: var(--cor-preto-fraco);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+}
+
+.cardapio-foto__remover:hover:not(:disabled) {
+  background: rgba(11, 11, 11, 0.05);
+  color: var(--cor-preto);
+}
+
+.cardapio-foto__remover:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Modal de categoria: estrutura no desktop ---------- */
+
+.cardapio-modal--categoria .cardapio-modal__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 24px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cardapio-capa {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cardapio-capa__quadro {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-fundo-painel);
+  color: var(--cor-preto-fraco);
+  overflow: hidden;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cardapio-capa__quadro:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+  background: #f0ece3;
+}
+
+.cardapio-capa__quadro:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.cardapio-capa__quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardapio-capa__envio {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgba(11, 11, 11, 0.14);
+}
+
+.cardapio-capa__envio span {
+  display: block;
+  height: 100%;
+  background: var(--cor-laranja);
+  transition: width 0.15s ease;
+}
+
+.cardapio-capa__acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cardapio-capa__botoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cardapio-capa__escolher {
+  width: 160px;
+  max-width: 100%;
+}
+
+.cardapio-capa__dica {
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* ---------- Confirmação de exclusão ---------- */
+
+.cardapio-dialogo.painel-modal {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--raio-22);
+}
+
+.cardapio-dialogo__caixa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 26px 28px 24px;
+  overflow-y: auto;
+}
+
+.cardapio-dialogo__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--raio-12);
+  background: rgba(180, 55, 44, 0.1);
+  color: var(--cor-erro);
+}
+
+.cardapio-dialogo__titulo {
+  color: var(--cor-preto);
+  font-size: 20px;
+  font-weight: var(--peso-semi);
+  line-height: 27px;
+  letter-spacing: -0.02em;
+}
+
+.cardapio-dialogo__texto {
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cardapio-dialogo__texto strong {
+  color: var(--cor-preto);
+  font-weight: var(--peso-semi);
+}
+
+.cardapio-dialogo__erro {
+  color: var(--cor-erro);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 18px;
+}
+
+.cardapio-dialogo__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.cardapio-dialogo__confirmar.painel-botao {
+  min-width: 140px;
+  padding: 0 16px;
+  border-color: var(--cor-erro);
+  background: var(--cor-erro);
+  color: var(--cor-branco);
+}
+
+.cardapio-dialogo__confirmar.painel-botao:hover:not(:disabled) {
+  border-color: #9a2c22;
+  background: #9a2c22;
+}
+
+/* ============================================================
+ * RESPONSIVO — página
+ * ============================================================ */
+
+@media (max-width: 1280px) {
+  .cardapio {
+    padding: 34px 34px 40px;
+  }
+}
+
+/* ---------- Tablet: 641–1024px ---------- */
+
+@media (max-width: 1024px) and (min-width: 641px) {
+  .cardapio-modal--produto.painel-modal {
+    width: min(680px, calc(100vw - 40px));
+    max-height: min(860px, calc(100vh - 40px));
+    max-height: min(860px, calc(100dvh - 40px));
+  }
+
+  .cardapio-modal--produto .cardapio-modal__caixa {
+    max-height: min(860px, calc(100vh - 40px));
+    max-height: min(860px, calc(100dvh - 40px));
+  }
+
+  .cardapio-modal--produto .painel-modal__topo {
+    padding: 18px 24px;
+  }
+
+  .cardapio-modal--produto .painel-modal__titulo {
+    font-size: 18px;
+    line-height: 25px;
+  }
+
+  .cardapio-modal--produto .painel-modal__subtitulo {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__erro {
+    margin: 12px 24px 0;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__corpo {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__campos {
+    gap: 22px;
+    padding: 24px 24px 0;
+  }
+
+  .cardapio-modal--produto .cardapio-nota {
+    margin: 20px 24px 24px;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__lado {
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .cardapio-modal--produto .cardapio-foto__quadro {
+    aspect-ratio: 252 / 159;
+  }
+
+  .cardapio-modal--produto .painel-modal__rodape {
+    padding: 16px 24px;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__cancelar.painel-botao {
+    width: 110px;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__salvar.painel-botao {
+    min-width: 180px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .cardapio {
+    padding: 28px 28px 100px;
+  }
+
+  .cardapio__titulo {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .cardapio__subtitulo--frase {
+    max-width: 52ch;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .cardapio__filtros {
+    margin-top: 20px;
+  }
+
+  /* A lista some o cartão branco: cada grupo vira um bloco próprio. */
+  .cardapio-lista {
+    gap: 12px;
+    margin-top: 16px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .cardapio-cat {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--raio-12);
+    background: var(--cor-fundo-coluna);
+  }
+
+  .cardapio-grupo__vazio {
+    margin-top: 12px;
+    border: 1px dashed var(--cor-borda);
+    border-radius: var(--raio-14);
+    background: var(--cor-branco);
+  }
+
+  /* Produto: cartão com foto larga no topo. */
+  .cardapio-itens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .cardapio-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'foto foto'
+      'info info'
+      'preco preco'
+      'rodape acoes';
+    row-gap: 6px;
+    min-height: 0;
+    padding: 0 0 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-14);
+    background: var(--cor-branco);
+  }
+
+  .cardapio-item + .cardapio-item {
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .cardapio-item__alca {
+    display: none;
+  }
+
+  .cardapio-item__foto {
+    grid-area: foto;
+    width: 100%;
+    height: 118px;
+    border-radius: 13px 13px 0 0;
+    background: var(--cor-fundo-coluna);
+  }
+
+  .cardapio-item__info {
+    grid-area: info;
+    padding: 4px 12px 0;
+  }
+
+  .cardapio-item__nome {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .cardapio-item__desc {
+    display: -webkit-box;
+    font-size: 11px;
+    line-height: 16px;
+    white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .cardapio-item__selos--desktop {
+    display: none;
+  }
+
+  .cardapio-item__selos--compacto {
+    display: flex;
+  }
+
+  .cardapio-item__preco {
+    grid-area: preco;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px;
+    text-align: left;
+  }
+
+  .cardapio-item__preco-atual {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .cardapio-item__rodape {
+    grid-area: rodape;
+    padding: 4px 0 0 12px;
+  }
+
+  /* No tablet (e no celular, mais abaixo) as ações têm área própria à direita. */
+  .cardapio-item__acoes {
+    grid-area: acoes;
+    align-self: end;
+    padding: 4px 12px 0 8px;
+  }
+
+  .cardapio-item__estado {
+    display: inline;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Celular: até 640px ---------- */
+
+@media (max-width: 640px) {
+  .cardapio {
+    padding: 16px 16px 100px;
+  }
+
+  .cardapio-so-escritorio {
+    display: none;
+  }
+
+  .cardapio-so-movel {
+    display: inline;
+  }
+
+  /* Cabeçalho: título + contagem à esquerda, só "Novo produto" à direita. */
+  .cardapio__topo {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cardapio__titulo-bloco {
+    gap: 0;
+  }
+
+  .cardapio__titulo {
+    font-size: 20px;
+    line-height: 27px;
+    letter-spacing: -0.02em;
+  }
+
+  .cardapio__subtitulo--frase {
+    display: none;
+  }
+
+  .cardapio__subtitulo--contagem {
+    display: block;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .cardapio__acoes-topo {
+    gap: 8px;
+  }
+
+  .cardapio__ver-loja {
+    display: none;
+  }
+
+  .cardapio__botao {
+    height: 44px;
+    padding: 0 15px;
+  }
+
+  /* Busca e status empilhados, cada um na linha inteira. */
+  .cardapio__filtros {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .cardapio-busca {
+    flex: none;
+    height: 44px;
+  }
+
+  .cardapio-status {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+  }
+
+  .cardapio-status__botao {
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  /* Chips numa trilha horizontal; o "+" vira botão redondo logo após Todos. */
+  .cardapio-chips {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 12px -16px 0;
+    padding: 0 16px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cardapio-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cardapio-chip--todos {
+    order: 0;
+  }
+
+  .cardapio-chip--nova {
+    order: 1;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .cardapio-chip--categoria {
+    order: 2;
+  }
+
+  .cardapio-chip--destaques {
+    order: 3;
+  }
+
+  .cardapio-chip__nova-texto {
+    display: none;
+  }
+
+  .cardapio-esqueleto {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: var(--raio-14);
+  }
+
+  .cardapio-esqueleto span {
+    height: 72px;
+  }
+
+  .cardapio-esqueleto .cardapio-esqueleto__cabecalho {
+    height: 56px;
+  }
+
+  .cardapio-vazio {
+    margin-top: 12px;
+    padding: 32px 18px;
+  }
+
+  .cardapio-lista {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* Cabeçalho da categoria: nome e contagem empilhados, sem "Visível". */
+  .cardapio-cat {
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 12px;
+    border-radius: var(--raio-12);
+    background: var(--cor-fundo-coluna);
+  }
+
+  .cardapio-cat__texto {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .cardapio-cat__nome {
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .cardapio-cat__meta {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+  }
+
+  .cardapio-cat__visivel {
+    display: none;
+  }
+
+  .cardapio-itens {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  /*
+   * Cartão horizontal: foto 88×88 à esquerda; nome, preço e interruptor no
+   * meio; lápis e "…" numa coluna fixa na lateral direita do cartão,
+   * centralizada na altura. A altura do cartão fica igual à da foto.
+   */
+  .cardapio-item {
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'foto info acoes'
+      'foto preco acoes'
+      'foto rodape acoes';
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 12px;
+    border-radius: var(--raio-14);
+  }
+
+  .cardapio-item__foto {
+    width: 88px;
+    height: 88px;
+    border-radius: var(--raio-10);
+    align-self: start;
+  }
+
+  .cardapio-item__info {
+    padding: 0;
+  }
+
+  .cardapio-item__nome {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .cardapio-item__desc {
+    display: none;
+  }
+
+  .cardapio-item__preco {
+    padding: 0;
+    gap: 6px;
+  }
+
+  .cardapio-item__preco-atual {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .cardapio-item__rodape {
+    margin-top: 4px;
+    padding: 0;
+  }
+
+  .cardapio-item__acoes {
+    flex-direction: column;
+    align-self: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* Botões laterais maiores no toque: 42px + 4px + 42px = altura da foto. */
+  .cardapio-item__acoes .cardapio-icone,
+  .cardapio-item__acoes .cardapio-menu__gatilho {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--raio-12);
+  }
+
+  .cardapio-item__acoes .cardapio-icone svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .cardapio-item__acoes .cardapio-menu__gatilho svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .cardapio-toast {
+    right: 16px;
+    bottom: 88px;
+    left: 16px;
+    max-width: none;
+  }
+
+  /* ---------- Modais viram folha vinda do rodapé ---------- */
+
+  .cardapio-modal.painel-modal {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: var(--raio-22) var(--raio-22) 0 0;
+    box-shadow: 0 -18px 48px -18px rgba(11, 11, 11, 0.45);
+  }
+
+  .cardapio-modal .cardapio-modal__caixa {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: var(--raio-22) var(--raio-22) 0 0;
+  }
+
+  .cardapio-modal__alca {
+    display: flex;
+    justify-content: center;
+    flex: none;
+    padding: 8px 0 2px;
+  }
+
+  .cardapio-modal__alca span {
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-borda);
+  }
+
+  .cardapio-modal .painel-modal__topo {
+    gap: 12px;
+    padding: 8px 20px 12px;
+  }
+
+  .cardapio-modal .painel-modal__titulo {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .cardapio-modal .painel-modal__subtitulo {
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .cardapio-modal__fechar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .cardapio-modal__erro {
+    margin: 10px 20px 0;
+  }
+
+  .cardapio-modal .painel-modal__rodape {
+    padding: 12px 20px 20px;
+  }
+
+  .cardapio-modal .cardapio-modal__acoes {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .cardapio-modal__cancelar.painel-botao {
+    width: 120px;
+  }
+
+  .cardapio-modal__salvar.painel-botao {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding: 0 12px;
+  }
+
+  /* Produto no celular: foto, campos, ajustes e nota, nessa ordem. */
+  .cardapio-modal--produto .cardapio-modal__corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__lado {
+    display: contents;
+  }
+
+  /*
+   * Com `display: contents` os filhos do lado viram itens do corpo. Sem
+   * `flex: none` o corpo (que rola) encolhe os campos até o conteúdo vazar
+   * por cima dos ajustes.
+   */
+  .cardapio-modal--produto .cardapio-modal__corpo > *,
+  .cardapio-modal--produto .cardapio-modal__lado > * {
+    flex: none;
+  }
+
+  .cardapio-modal--produto .cardapio-foto {
+    order: 1;
+    gap: 10px;
+    padding: 4px 20px 0;
+  }
+
+  .cardapio-modal--produto .cardapio-foto__quadro {
+    aspect-ratio: auto;
+    height: 130px;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__campos {
+    order: 2;
+    gap: 12px;
+    padding: 12px 20px 0;
+    overflow: visible;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__divisor {
+    display: none;
+  }
+
+  .cardapio-modal--produto .cardapio-modal__ajustes {
+    order: 3;
+    padding: 12px 20px 0;
+  }
+
+  .cardapio-modal--produto .cardapio-nota {
+    order: 4;
+    margin: 12px 20px 20px;
+  }
+
+  .cardapio-modal__linha {
+    gap: 12px;
+  }
+
+  .cardapio-entrada--area {
+    height: 92px;
+  }
+
+  /* Categoria no celular */
+  .cardapio-modal--categoria .cardapio-modal__corpo {
+    gap: 16px;
+    padding: 22px 20px;
+  }
+
+  .cardapio-capa {
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cardapio-dialogo__caixa {
+    padding: 22px 20px 20px;
+  }
+
+  .cardapio-dialogo__acoes .painel-botao {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .cardapio-dialogo__confirmar.painel-botao {
+    min-width: 0;
+  }
+}
+
+/* Em telas muito estreitas os botões do modal encolhem um pouco para caber. */
+@media (max-width: 360px) {
+  .cardapio {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .cardapio-chips {
+    margin-right: -12px;
+    margin-left: -12px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .cardapio__botao {
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .cardapio-modal .painel-modal__rodape {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .cardapio-modal .cardapio-modal__acoes {
+    gap: 8px;
+  }
+
+  /* Em 320px o rótulo de status só cabe com o respiro menor entre os botões. */
+  .cardapio-item__rodape {
+    gap: 6px;
+  }
+
+  .cardapio-modal__cancelar.painel-botao {
+    width: 104px;
+  }
+
+  .cardapio-modal--produto .cardapio-foto,
+  .cardapio-modal--produto .cardapio-modal__campos,
+  .cardapio-modal--produto .cardapio-modal__ajustes {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .cardapio-modal--produto .cardapio-nota {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .cardapio-modal--categoria .cardapio-modal__corpo {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .cardapio-capa {
+    gap: 12px;
+  }
+
+  .cardapio-capa__quadro {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardapio *,
+  .cardapio *::before,
+  .cardapio *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .cardapio-esqueleto span {
+    animation: none;
+  }
+
+  .cardapio-toast {
+    animation: none;
+  }
+
+  .cardapio-toggle,
+  .cardapio-toggle__botao,
+  .cardapio-chip,
+  .cardapio-icone,
+  .cardapio-botao-leve,
+  .cardapio-entrada {
+    transition: none;
+  }
+}

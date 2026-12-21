@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatarDinheiro } from '../../utils/dinheiro.js'
+import { formatarDinheiro, precoEfetivo } from '../../utils/dinheiro.js'
 
 /*
  * Ficha do produto.
@@ -69,7 +69,9 @@ export default function ModalProduto({
 
   if (!produto) return null
 
-  const total = produto.preco * quantidade
+  const preco = precoEfetivo(produto)
+  const temPromocao = preco < produto.preco
+  const total = preco * quantidade
 
   function ajustar(passo) {
     setQuantidade((atual) => Math.max(1, Math.min(99, atual + passo)))
@@ -116,6 +118,15 @@ export default function ModalProduto({
             {produto.nome}
           </h2>
 
+          {produto.destaque && (
+            <span className="loja__selo-destaque">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+                <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z" />
+              </svg>
+              Em destaque
+            </span>
+          )}
+
           {produto.descricao && <p className="loja__modal-desc">{produto.descricao}</p>}
 
           <div className="loja__modal-compra">
@@ -141,7 +152,12 @@ export default function ModalProduto({
               </button>
             </div>
 
-            <span className="loja__modal-total">{formatarDinheiro(total)}</span>
+            <span className="loja__modal-total">
+              {temPromocao && (
+                <s className="loja__modal-total-antigo">{formatarDinheiro(produto.preco * quantidade)}</s>
+              )}
+              <span className="loja__modal-total-atual">{formatarDinheiro(total)}</span>
+            </span>
           </div>
 
           <label className="loja__modal-campo">

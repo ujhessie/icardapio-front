@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { precoEfetivo } from '../utils/dinheiro.js'
 
 const Contexto = createContext(null)
 const PREFIXO = 'sistema-delivery:carrinho:'
@@ -52,7 +53,7 @@ export function CarrinhoProvider({ slug, children }) {
           linhaId: `${produto._id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           produtoId: produto._id,
           nome: produto.nome,
-          preco: produto.preco,
+          preco: precoEfetivo(produto),
           imagem: produto.imagem || '',
           quantidade: 1,
           observacao: '',
@@ -82,7 +83,7 @@ export function CarrinhoProvider({ slug, children }) {
           linhaId: `${novo.produto._id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           produtoId: novo.produto._id,
           nome: novo.produto.nome,
-          preco: novo.produto.preco,
+          preco: precoEfetivo(novo.produto),
           imagem: novo.produto.imagem || '',
           quantidade: Math.min(99, novo.quantidade),
           observacao,

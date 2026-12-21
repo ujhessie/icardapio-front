@@ -1,5 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Interruptor from '../componentes/admin/cardapio/Interruptor.jsx'
+import MenuAcoes from '../componentes/admin/cardapio/MenuAcoes.jsx'
+import {
+  IconeAlca,
+  IconeBusca,
+  IconeCardapio,
+  IconeEstrela,
+  IconeExterno,
+  IconeFoto,
+  IconeLapis,
+  IconeLixeira,
+  IconeMais,
+  IconePausa,
+  IconeSetaBaixo,
+  IconeSetaCima,
+} from '../componentes/admin/cardapio/icones.jsx'
 import './DesignSystem.css'
 
 /*
@@ -20,8 +36,9 @@ const SECOES = [
   { id: 'espaco', numero: '04', titulo: 'Espaço e forma' },
   { id: 'componentes', numero: '05', titulo: 'Componentes' },
   { id: 'padroes', numero: '06', titulo: 'Padrões de tela' },
-  { id: 'acessibilidade', numero: '07', titulo: 'Acessibilidade' },
-  { id: 'checklist', numero: '08', titulo: 'Antes de criar' },
+  { id: 'cardapio', numero: '07', titulo: 'Cardápio v2' },
+  { id: 'acessibilidade', numero: '08', titulo: 'Acessibilidade' },
+  { id: 'checklist', numero: '09', titulo: 'Antes de criar' },
 ]
 
 const CORES_BASE = [
@@ -93,11 +110,23 @@ const COMPONENTES = [
   'Botão',
   'Campo',
   'Etiqueta',
+  'Selo',
+  'Chip',
   'Interruptor',
   'Abas',
   'Cartão',
   'Aviso',
+  'Menu de ações',
   'Estado vazio',
+]
+
+const ACOES_MENU_DEMO = [
+  { rotulo: 'Editar', icone: <IconeLapis tamanho={15} />, aoClicar: () => {} },
+  { rotulo: 'Pausar', icone: <IconePausa tamanho={15} />, aoClicar: () => {} },
+  { rotulo: 'Mover para cima', icone: <IconeSetaCima tamanho={15} />, aoClicar: () => {}, desabilitado: true },
+  { rotulo: 'Mover para baixo', icone: <IconeSetaBaixo tamanho={15} />, aoClicar: () => {} },
+  { divisor: true },
+  { rotulo: 'Excluir', icone: <IconeLixeira tamanho={15} />, aoClicar: () => {}, perigo: true },
 ]
 
 function Secao({ id, numero, titulo, descricao, children }) {
@@ -113,15 +142,30 @@ function Secao({ id, numero, titulo, descricao, children }) {
   )
 }
 
-function Demo({ nome, classe, children, largo = false }) {
+function Demo({ nome, classe, children, largo = false, transborda = false, palcoClasse = '' }) {
   return (
-    <div className="ds-demo">
+    <div className={`ds-demo ${transborda ? 'ds-demo--transborda' : ''}`.trim()}>
       <div className="ds-demo__topo">
         <span className="ds-demo__nome">{nome}</span>
         {classe && <code className="ds-demo__classe">{classe}</code>}
       </div>
-      <div className={`ds-demo__palco ${largo ? 'ds-demo__palco--largo' : ''}`}>{children}</div>
+      <div
+        className={`ds-demo__palco ${largo ? 'ds-demo__palco--largo' : ''} ${palcoClasse}`.trim()}
+      >
+        {children}
+      </div>
     </div>
+  )
+}
+
+function SelosDemo({ disponivel }) {
+  return disponivel ? (
+    <span className="cardapio-selo cardapio-selo--destaque">
+      <IconeEstrela tamanho={8} />
+      Em destaque
+    </span>
+  ) : (
+    <span className="cardapio-selo cardapio-selo--indisponivel">Indisponível</span>
   )
 }
 
@@ -142,6 +186,10 @@ export default function DesignSystem() {
   const [ativo, setAtivo] = useState(SECOES[0].id)
   const [aba, setAba] = useState('atendimento')
   const [ligado, setLigado] = useState(true)
+  const [statusDemo, setStatusDemo] = useState('todos')
+  const [chipDemo, setChipDemo] = useState('todos')
+  const [itemDemoLigado, setItemDemoLigado] = useState(true)
+  const [categoriaDemoLigada, setCategoriaDemoLigada] = useState(true)
 
   useEffect(() => {
     const anterior = document.title
@@ -180,7 +228,7 @@ export default function DesignSystem() {
             iCardápio
           </Link>
           <p className="ds-lateral__nome">Design System</p>
-          <p className="ds-lateral__versao">v2.0 · 11/12/2026</p>
+          <p className="ds-lateral__versao">v2.0 · 20/12/2026</p>
         </div>
 
         <nav className="ds-nav" aria-label="Seções do design system">
@@ -201,7 +249,7 @@ export default function DesignSystem() {
       <main className="ds-conteudo">
         <div className="ds-faixa">
           <header className="ds-capa">
-            <p className="ds-capa__selo">Documento vivo · atualizado em 11/12/2026</p>
+            <p className="ds-capa__selo">Documento vivo · atualizado em 20/12/2026</p>
             <h1 className="ds-capa__titulo">Design System</h1>
             <p className="ds-capa__texto">
               Uma fonte só para cor, tipo, espaço e componentes do iCardápio. Tudo aqui saiu de
@@ -219,7 +267,7 @@ export default function DesignSystem() {
               </div>
               <div>
                 <dt>Componentes</dt>
-                <dd>8</dd>
+                <dd>11</dd>
               </div>
               <div>
                 <dt>Coluna pública</dt>
@@ -628,8 +676,271 @@ export default function DesignSystem() {
           </Secao>
 
           <Secao
-            id="acessibilidade"
+            id="cardapio"
             numero="07"
+            titulo="Cardápio v2"
+            descricao="A tela de Cardápio estreou uma linguagem própria para listas de produtos: filtros em pílula, status segmentado, lista agrupada por categoria e menu de ações. As classes vivem em Cardapio.css e servem a qualquer lista administrativa."
+          >
+            <div className="ds-demos">
+              <Demo nome="Cabeçalho de tela" classe=".cardapio__topo" largo>
+                <div className="cardapio__topo">
+                  <div className="cardapio__titulo-bloco">
+                    <h3 className="cardapio__titulo">Cardápio</h3>
+                    <p className="cardapio__subtitulo">
+                      Ative, destaque e organize os itens e categorias do cardápio público.
+                    </p>
+                  </div>
+                  <div className="cardapio__acoes-topo">
+                    <button className="cardapio__botao cardapio__botao--claro" type="button">
+                      <IconeExterno tamanho={12} />
+                      Ver cardápio público
+                    </button>
+                    <button className="cardapio__botao cardapio__botao--laranja" type="button">
+                      <IconeMais tamanho={11} />
+                      Novo produto
+                    </button>
+                  </div>
+                </div>
+              </Demo>
+
+              <Demo nome="Busca e status" classe=".cardapio-busca / .cardapio-status" largo>
+                <div className="cardapio__filtros ds-cardapio-filtros">
+                  <label className="cardapio-busca">
+                    <IconeBusca tamanho={14} className="cardapio-busca__icone" />
+                    <input
+                      type="search"
+                      placeholder="Buscar produto no cardápio"
+                      aria-label="Buscar produto no cardápio (exemplo)"
+                    />
+                  </label>
+                  <div
+                    className="cardapio-status"
+                    role="group"
+                    aria-label="Filtrar por disponibilidade (exemplo)"
+                  >
+                    {[
+                      { valor: 'todos', rotulo: 'Todos', contagem: 9 },
+                      { valor: 'disponiveis', rotulo: 'Disponíveis', contagem: 7 },
+                      { valor: 'indisponiveis', rotulo: 'Indisponíveis', contagem: 2 },
+                    ].map((opcao) => (
+                      <button
+                        key={opcao.valor}
+                        type="button"
+                        className={`cardapio-status__botao ${
+                          statusDemo === opcao.valor ? 'cardapio-status__botao--ativo' : ''
+                        }`}
+                        aria-pressed={statusDemo === opcao.valor}
+                        onClick={() => setStatusDemo(opcao.valor)}
+                      >
+                        {opcao.rotulo}
+                        <span className="cardapio-status__contagem">{opcao.contagem}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </Demo>
+
+              <Demo nome="Chips de categoria" classe=".cardapio-chip" largo>
+                <div className="cardapio-chips" role="group" aria-label="Filtrar por categoria (exemplo)">
+                  <button
+                    className={`cardapio-chip cardapio-chip--todos ${
+                      chipDemo === 'todos' ? 'cardapio-chip--ativo' : ''
+                    }`}
+                    type="button"
+                    aria-pressed={chipDemo === 'todos'}
+                    onClick={() => setChipDemo('todos')}
+                  >
+                    Todos
+                    <span className="cardapio-chip__contagem">9</span>
+                  </button>
+                  <button
+                    className={`cardapio-chip cardapio-chip--categoria ${
+                      chipDemo === 'pizzas' ? 'cardapio-chip--ativo' : ''
+                    }`}
+                    type="button"
+                    aria-pressed={chipDemo === 'pizzas'}
+                    onClick={() => setChipDemo('pizzas')}
+                  >
+                    Pizzas
+                    <span className="cardapio-chip__contagem">4</span>
+                  </button>
+                  <button
+                    className={`cardapio-chip cardapio-chip--destaques ${
+                      chipDemo === 'destaques' ? 'cardapio-chip--ativo' : ''
+                    }`}
+                    type="button"
+                    aria-pressed={chipDemo === 'destaques'}
+                    onClick={() => setChipDemo('destaques')}
+                  >
+                    <IconeEstrela tamanho={12} className="cardapio-chip__estrela" />
+                    Destaques
+                    <span className="cardapio-chip__contagem">2</span>
+                  </button>
+                  <button
+                    className="cardapio-chip cardapio-chip--nova"
+                    type="button"
+                    aria-label="Nova categoria"
+                    title="Nova categoria"
+                  >
+                    <IconeMais tamanho={11} />
+                    <span className="cardapio-chip__nova-texto">Nova categoria</span>
+                  </button>
+                </div>
+              </Demo>
+
+              <Demo nome="Selos" classe=".cardapio-selo">
+                <span className="cardapio-selo cardapio-selo--destaque">
+                  <IconeEstrela tamanho={8} />
+                  Em destaque
+                </span>
+                <span className="cardapio-selo cardapio-selo--indisponivel">Indisponível</span>
+              </Demo>
+
+              <Demo nome="Interruptor de disponibilidade" classe=".cardapio-toggle">
+                <Interruptor
+                  ligado={itemDemoLigado}
+                  onAlternar={() => setItemDemoLigado((valor) => !valor)}
+                  rotulo="Produto disponível no cardápio (exemplo)"
+                />
+                <span className="ds-demo__rotulo">
+                  {itemDemoLigado ? 'Disponível no cardápio' : 'Pausado no cardápio'}
+                </span>
+              </Demo>
+
+              <Demo
+                nome="Menu de ações (“…”)"
+                classe=".cardapio-menu"
+                palcoClasse="ds-palco-cardapio ds-palco-cardapio--menu"
+                transborda
+              >
+                <MenuAcoes rotulo="Mais ações do produto (exemplo)" itens={ACOES_MENU_DEMO} />
+                <span className="ds-demo__rotulo">
+                  Abre para cima quando não cabe embaixo; fecha com clique fora, Esc ou ao escolher.
+                </span>
+              </Demo>
+
+              <Demo
+                nome="Lista agrupada (linha no desktop, cartão no tablet e no celular)"
+                classe=".cardapio-lista"
+                largo
+                transborda
+                palcoClasse="ds-palco-cardapio"
+              >
+                <div className="cardapio-lista ds-lista-demo">
+                  <section className="cardapio-grupo">
+                    <div className="cardapio-cat">
+                      <span className="cardapio-cat__alca" aria-hidden="true">
+                        <IconeAlca />
+                      </span>
+                      <span className="cardapio-cat__capa" aria-hidden="true">
+                        <IconeCardapio tamanho={16} />
+                      </span>
+                      <span className="cardapio-cat__texto">
+                        <span className="cardapio-cat__nome">Pizzas</span>
+                        <span className="cardapio-cat__meta">4 itens · 3 disponíveis</span>
+                      </span>
+                      <span className="cardapio-cat__visivel">
+                        {categoriaDemoLigada ? 'Visível' : 'Oculta'}
+                      </span>
+                      <Interruptor
+                        ligado={categoriaDemoLigada}
+                        onAlternar={() => setCategoriaDemoLigada((valor) => !valor)}
+                        rotulo="Categoria visível no cardápio (exemplo)"
+                      />
+                      <div className="cardapio-cat__acoes">
+                        <button
+                          className="cardapio-icone"
+                          type="button"
+                          aria-label="Editar categoria Pizzas (exemplo)"
+                          title="Editar categoria"
+                        >
+                          <IconeLapis tamanho={15} />
+                        </button>
+                        <MenuAcoes
+                          rotulo="Mais ações da categoria Pizzas (exemplo)"
+                          itens={ACOES_MENU_DEMO}
+                        />
+                      </div>
+                    </div>
+
+                    <ul className="cardapio-itens" aria-label="Itens de Pizzas (exemplo)">
+                      <li className="cardapio-item">
+                        <span className="cardapio-item__alca" aria-hidden="true">
+                          <IconeAlca />
+                        </span>
+                        <span className="cardapio-item__foto">
+                          <IconeFoto tamanho={22} />
+                        </span>
+                        <div className="cardapio-item__info">
+                          <h4 className="cardapio-item__nome">Margherita</h4>
+                          <p className="cardapio-item__desc">
+                            Molho de tomate, muçarela e manjericão fresco
+                          </p>
+                          <span className="cardapio-item__selos cardapio-item__selos--desktop">
+                            <SelosDemo disponivel={itemDemoLigado} />
+                          </span>
+                        </div>
+                        <div className="cardapio-item__preco">
+                          <span className="cardapio-item__preco-atual">R$ 49,90</span>
+                          <s className="cardapio-item__preco-antigo">R$ 59,90</s>
+                          <span className="cardapio-item__selos cardapio-item__selos--compacto">
+                            <SelosDemo disponivel={itemDemoLigado} />
+                          </span>
+                        </div>
+                        <div className="cardapio-item__rodape">
+                          <Interruptor
+                            ligado={itemDemoLigado}
+                            onAlternar={() => setItemDemoLigado((valor) => !valor)}
+                            rotulo="Margherita disponível no cardápio (exemplo)"
+                          />
+                          <span className="cardapio-item__estado">
+                            {itemDemoLigado ? 'Disponível' : 'Indisponível'}
+                          </span>
+                        </div>
+                        <div className="cardapio-item__acoes">
+                          <button
+                            className="cardapio-icone"
+                            type="button"
+                            aria-label="Editar Margherita (exemplo)"
+                            title="Editar"
+                          >
+                            <IconeLapis tamanho={15} />
+                          </button>
+                          <MenuAcoes
+                            rotulo="Mais ações para Margherita (exemplo)"
+                            itens={ACOES_MENU_DEMO}
+                          />
+                        </div>
+                      </li>
+                    </ul>
+                  </section>
+                </div>
+              </Demo>
+            </div>
+
+            <div className="ds-nota">
+              <strong>Responsivo sem markup duplicado.</strong> O mesmo <code>.cardapio-item</code>{' '}
+              é linha de 88px no desktop, cartão de duas colunas no tablet e cartão horizontal no
+              celular. No celular a foto (88px) fica à esquerda, nome, preço e interruptor
+              (com o status) no meio, e editar e “…” numa coluna fixa na lateral direita do
+              cartão, centralizada. O arrastar só liga em ponteiro fino; no toque a ordem muda
+              pelo menu “Mover para cima/baixo”. No celular, o cabeçalho troca a frase pela
+              contagem e o chip “Nova categoria” vira botão redondo com “+”.
+            </div>
+            <div className="ds-nota">
+              <strong>Modais do Cardápio.</strong> Produto e categoria usam{' '}
+              <code>&lt;dialog&gt;</code> nativo com <code>.painel-modal</code> +{' '}
+              <code>.cardapio-modal--produto</code> / <code>--categoria</code>: janela central no
+              desktop e folha que sobe do rodapé no celular (alça, cantos 22px em cima). No
+              celular, a foto vem antes dos campos e os ajustes ficam depois. A exclusão usa um
+              diálogo próprio (<code>.cardapio-dialogo</code>), nunca <code>window.confirm</code>;
+              quando a categoria ainda tem itens, o diálogo só oferece “Entendi”.
+            </div>
+          </Secao>
+
+          <Secao
+            id="acessibilidade"
+            numero="08"
             titulo="Acessibilidade"
             descricao="Não é etapa final. Estas regras valem para cada tela nova, do primeiro rascunho."
           >
@@ -663,7 +974,7 @@ export default function DesignSystem() {
 
           <Secao
             id="checklist"
-            numero="08"
+            numero="09"
             titulo="Antes de criar"
             descricao="A ordem vale para tela, componente, cor ou texto novo."
           >
@@ -686,7 +997,7 @@ export default function DesignSystem() {
 
           <footer className="ds-rodape">
             <span>iCardápio · Design System v2.0</span>
-            <span>Atualizado em 11/12/2026</span>
+            <span>Atualizado em 20/12/2026</span>
           </footer>
         </div>
       </main>

@@ -80,9 +80,10 @@ export default function Rotas() {
         />
 
         {/*
-         * Cardápio: a página atual mostra itens e categorias juntos. Os dois
-         * subitens caem nela; Adicionais e Destaques ainda não existem e
-         * mostram a tela "em breve" em vez de um link morto.
+         * Cardápio: uma tela só para itens e categorias. O chip "Destaques"
+         * tem endereço próprio (/admin/cardapio/destaques) para a lateral
+         * acompanhar; o endereço antigo de Categorias cai em Itens. Adicionais
+         * ainda não existe e mostra a tela "em breve" em vez de link morto.
          */}
         <Route path="cardapio" element={<Navigate to="/admin/cardapio/itens" replace />} />
 
@@ -95,14 +96,7 @@ export default function Rotas() {
           }
         />
 
-        <Route
-          path="cardapio/categorias"
-          element={
-            <RotaDaLoja>
-              <Cardapio />
-            </RotaDaLoja>
-          }
-        />
+        <Route path="cardapio/categorias" element={<Navigate to="/admin/cardapio/itens" replace />} />
 
         <Route
           path="cardapio/adicionais"
@@ -120,10 +114,7 @@ export default function Rotas() {
           path="cardapio/destaques"
           element={
             <RotaDaLoja>
-              <EmBreve
-                titulo="Destaques"
-                descricao="Os itens que aparecem em primeiro lugar no cardápio público, com curadoria da loja."
-              />
+              <Cardapio />
             </RotaDaLoja>
           }
         />

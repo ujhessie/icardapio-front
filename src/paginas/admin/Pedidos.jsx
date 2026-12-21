@@ -7,7 +7,7 @@ import { cardapio as servicoCardapio } from '../../servicos/cardapio.js'
 import { lojas as servicoLojas } from '../../servicos/lojas.js'
 import { pedidos as servicoPedidos } from '../../servicos/pedidos.js'
 import { abrirCanalDaLoja, marcarPedidoLocal } from '../../servicos/tempoReal.js'
-import { formatarDinheiro, paraCentavos } from '../../utils/dinheiro.js'
+import { formatarDinheiro, paraCentavos, precoEfetivo } from '../../utils/dinheiro.js'
 import './Painel.css'
 import './Pedidos.css'
 
@@ -858,7 +858,7 @@ function EditorDeItens({
             >
               <span className="itens-editor__produto-nome">{produto.nome}</span>
               <span className="itens-editor__produto-preco">
-                {formatarDinheiro(produto.preco)}
+                {formatarDinheiro(precoEfetivo(produto))}
               </span>
               <span className="itens-editor__produto-mais" aria-hidden="true">
                 +
@@ -1009,7 +1009,7 @@ function EditarPedido({ pedido, produtos, bairros, salvando, erro, onFechar, onS
           {
             produtoId: String(produto._id),
             nome: produto.nome,
-            precoUnitario: produto.preco,
+            precoUnitario: precoEfetivo(produto),
             quantidade: 1,
           },
         ],
@@ -1464,7 +1464,7 @@ function CriarPedido({ produtos, bairros, salvando, erro, onFechar, onSalvar }) 
           {
             produtoId: String(produto._id),
             nome: produto.nome,
-            precoUnitario: produto.preco,
+            precoUnitario: precoEfetivo(produto),
             quantidade: 1,
           },
         ],

@@ -5,7 +5,7 @@ import GavetaCarrinho from '../../componentes/publico/GavetaCarrinho.jsx'
 import ModalProduto from '../../componentes/publico/ModalProduto.jsx'
 import { useCarrinho } from '../../contextos/CarrinhoContexto.jsx'
 import { useLoja } from '../../contextos/LojaContexto.jsx'
-import { formatarDinheiro } from '../../utils/dinheiro.js'
+import { formatarDinheiro, precoEfetivo } from '../../utils/dinheiro.js'
 
 /*
  * Busca do cardápio.
@@ -50,6 +50,8 @@ function filtrarCategorias(categorias, termo) {
 function CartaoProduto({ produto, podePedir, onAbrir, onAdicionar }) {
   const [fotoFalhou, setFotoFalhou] = useState(false)
   const temFoto = Boolean(produto.imagem) && !fotoFalhou
+  const preco = precoEfetivo(produto)
+  const temPromocao = preco < produto.preco
 
   return (
     <article className="loja__produto">
@@ -75,6 +77,15 @@ function CartaoProduto({ produto, podePedir, onAbrir, onAdicionar }) {
         <span className="loja__produto-texto">
           <span className="loja__produto-nome">{produto.nome}</span>
 
+          {produto.destaque && (
+            <span className="loja__selo-destaque">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true">
+                <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z" />
+              </svg>
+              Em destaque
+            </span>
+          )}
+
           {produto.descricao && (
             <span className="loja__produto-desc">{produto.descricao}</span>
           )}
@@ -82,7 +93,14 @@ function CartaoProduto({ produto, podePedir, onAbrir, onAdicionar }) {
       </button>
 
       <div className="loja__produto-acoes">
-        <span className="loja__produto-preco">{formatarDinheiro(produto.preco)}</span>
+        <span className="loja__produto-preco">
+          {temPromocao && (
+            <s className="loja__produto-preco-antigo">{formatarDinheiro(produto.preco)}</s>
+          )}
+          <span className={temPromocao ? 'loja__produto-preco-promo' : undefined}>
+            {formatarDinheiro(preco)}
+          </span>
+        </span>
 
         <button
           className="loja__adicionar"
