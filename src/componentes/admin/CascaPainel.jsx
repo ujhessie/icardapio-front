@@ -37,9 +37,10 @@ const MENU_LOJA = [
     rotulo: 'Cardápio',
     icone: 'cardapio',
     sub: [
-      { para: '/admin/cardapio/itens', rotulo: 'Itens' },
-      { para: '/admin/cardapio/adicionais', rotulo: 'Adicionais' },
-      { para: '/admin/cardapio/destaques', rotulo: 'Destaques' },
+      { para: '/admin/cardapio/itens', rotulo: 'Produtos' },
+      // Adicionais ainda não existe: fica visível, mas sem clique, para o
+      // lojista saber que vem aí em vez de sumir sem explicação.
+      { para: '/admin/cardapio/adicionais', rotulo: 'Adicionais', desabilitado: true },
     ],
   },
   {
@@ -838,11 +839,23 @@ export default function CascaPainel() {
 
               {item.sub && (
                 <div className="casca__submenu">
-                  {item.sub.map((filho) => (
-                    <NavLink key={filho.para} to={filho.para} className={subitemClasse}>
-                      {filho.rotulo}
-                    </NavLink>
-                  ))}
+                  {item.sub.map((filho) =>
+                    filho.desabilitado ? (
+                      <span
+                        key={filho.para}
+                        className="casca__subitem casca__subitem--desabilitado"
+                        aria-disabled="true"
+                        title="Em breve"
+                      >
+                        {filho.rotulo}
+                        <span className="casca__subitem-selo">em breve</span>
+                      </span>
+                    ) : (
+                      <NavLink key={filho.para} to={filho.para} className={subitemClasse}>
+                        {filho.rotulo}
+                      </NavLink>
+                    ),
+                  )}
                 </div>
               )}
             </Fragment>

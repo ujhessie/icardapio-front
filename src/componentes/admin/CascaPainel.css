@@ -235,6 +235,29 @@
   font-weight: var(--peso-medio);
 }
 
+/* Item que ainda não existe: visível, mas sem clique nem hover. */
+.casca__subitem--desabilitado,
+.casca__subitem--desabilitado:hover {
+  gap: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.32);
+  cursor: not-allowed;
+}
+
+.casca__subitem-selo {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  font-weight: var(--peso-medio);
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* ---------- Rodapé da lateral ---------- */
 
 .casca__lateral-rodape {

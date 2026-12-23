@@ -82,7 +82,7 @@ export default function Rotas() {
         {/*
          * Cardápio: uma tela só para itens e categorias. O chip "Destaques"
          * tem endereço próprio (/admin/cardapio/destaques) para a lateral
-         * acompanhar; o endereço antigo de Categorias cai em Itens. Adicionais
+         * acompanhar; o endereço antigo de Categorias cai em Produtos. Adicionais
          * ainda não existe e mostra a tela "em breve" em vez de link morto.
          */}
         <Route path="cardapio" element={<Navigate to="/admin/cardapio/itens" replace />} />
