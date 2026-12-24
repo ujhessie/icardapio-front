@@ -1,9 +1,9 @@
 /*
  * Galeria de banners do cardápio.
  *
- * Mesma linguagem do CampoImagem: borda fina, etiqueta em mono, nada de cartão
- * flutuante. A diferença é que aqui existem várias artes e a ordem importa —
- * por isso cada miniatura carrega o próprio controle de posição.
+ * Mesma linguagem do CampoImagem: título pequeno, ajuda em cinza, miniaturas
+ * de 142×89 com raio 10 e o azulejo pontilhado para adicionar. A ordem importa
+ * — por isso cada miniatura carrega o próprio controle de posição.
  */
 
 .galeria {
@@ -15,27 +15,31 @@
 
 .galeria__topo {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
 .galeria__rotulo {
+  color: var(--cor-preto-fraco);
   font-size: 13px;
-  color: var(--cor-texto-fraco);
+  line-height: 19px;
 }
 
 .galeria__contador {
-  font-family: var(--fonte-mono);
+  color: var(--cor-preto-fraco);
   font-size: 10.5px;
+  font-weight: var(--peso-medio);
+  line-height: 15px;
   letter-spacing: 0.02em;
-  color: var(--cor-neutro);
+  white-space: nowrap;
 }
 
 .galeria__ajuda {
+  margin: 0;
+  color: var(--cor-preto-fraco);
   font-size: 12.5px;
-  color: var(--cor-texto-fraco);
-  max-width: 62ch;
+  line-height: 17px;
 }
 
 .galeria__arquivo {
@@ -47,19 +51,22 @@
 }
 
 .galeria__grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  margin-top: 2px;
 }
 
 .galeria__item {
   position: relative;
+  flex: none;
+  width: 142px;
+  height: 89px;
   margin: 0;
-  aspect-ratio: 16 / 10;
   border: 1px solid var(--cor-borda);
-  border-radius: 10px;
-  overflow: hidden;
+  border-radius: var(--raio-10);
   background: #191410;
+  overflow: hidden;
 }
 
 .galeria__foto {
@@ -75,11 +82,12 @@
   top: 6px;
   left: 6px;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(255, 255, 255, 0.94);
   color: #241f1a;
-  font-family: var(--fonte-mono);
   font-size: 9.5px;
+  font-weight: var(--peso-semi);
+  line-height: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -93,50 +101,65 @@
 }
 
 .galeria__acao {
-  width: 26px;
-  height: 26px;
   display: grid;
   place-items: center;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.94);
   color: #241f1a;
+  font-family: inherit;
   font-size: 13px;
   line-height: 1;
-  transition: background 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .galeria__acao:hover:not(:disabled) {
-  background: #fff;
+  background: var(--cor-branco);
+}
+
+.galeria__acao:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
 }
 
 .galeria__acao:disabled {
-  opacity: 0.4;
   cursor: default;
+  opacity: 0.4;
 }
 
 .galeria__acao--remover:hover:not(:disabled) {
   background: var(--cor-erro);
-  color: #fff;
+  color: var(--cor-branco);
 }
 
-/* Azulejo de adicionar: mesma altura das miniaturas, borda pontilhada. */
+/* Azulejo de adicionar: mesmo tamanho das miniaturas, borda pontilhada. */
 .galeria__adicionar {
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  aspect-ratio: 16 / 10;
-  padding: 10px;
+  width: 142px;
+  height: 89px;
+  padding: 8px 10px 10px;
   border: 1.5px dashed var(--cor-borda);
-  border-radius: 10px;
-  background: var(--cor-fundo);
-  color: var(--cor-texto-fraco);
+  border-radius: var(--raio-10);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-family: inherit;
   font-size: 12.5px;
-  line-height: 1.3;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
   text-align: center;
+  cursor: pointer;
   transition:
     border-color 0.15s ease,
     background 0.15s ease,
@@ -145,21 +168,33 @@
 
 .galeria__adicionar:hover:not(:disabled),
 .galeria__adicionar--ativo {
-  border-color: var(--cor-destaque);
-  background: color-mix(in srgb, var(--cor-destaque) 5%, #fff);
-  color: var(--cor-texto);
+  border-color: var(--cor-laranja);
+  background: #fef5f0;
+  color: var(--cor-preto);
+}
+
+.galeria__adicionar:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.galeria__adicionar:disabled {
+  cursor: progress;
+  opacity: 0.65;
 }
 
 .galeria__mais {
   display: grid;
   place-items: center;
+  flex: none;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
   border: 1px solid var(--cor-borda);
-  background: #fff;
-  color: var(--cor-destaque);
-  font-size: 18px;
+  border-radius: 50%;
+  background: var(--cor-branco);
+  color: var(--cor-laranja);
+  font-size: 19px;
+  font-weight: var(--peso-regular);
   line-height: 1;
 }
 
@@ -167,36 +202,48 @@
   position: relative;
   height: 26px;
   border: 1px solid var(--cor-borda);
-  border-radius: 8px;
-  background: var(--cor-fundo);
+  border-radius: var(--raio-8);
+  background: var(--cor-cinza-fundo);
   overflow: hidden;
 }
 
 .galeria__progresso-barra {
   position: absolute;
   inset: 0 auto 0 0;
-  background: color-mix(in srgb, var(--cor-destaque) 20%, #fff);
+  background: rgba(244, 80, 10, 0.16);
   transition: width 0.2s ease;
 }
 
 .galeria__progresso-texto {
   position: relative;
   display: block;
+  color: var(--cor-preto);
+  font-size: 11px;
+  font-weight: var(--peso-medio);
   line-height: 24px;
   text-align: center;
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  color: var(--cor-texto);
 }
 
 .galeria__dica {
+  margin: 0;
+  color: var(--cor-preto-fraco);
   font-size: 12px;
-  color: var(--cor-neutro);
+  line-height: 17px;
 }
 
 .galeria__erro {
-  font-size: 12.5px;
+  margin: 0;
   color: var(--cor-erro);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (max-width: 640px) {
+  .galeria__item,
+  .galeria__adicionar {
+    width: 142px;
+    height: 89px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

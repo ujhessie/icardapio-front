@@ -88,7 +88,7 @@ export default function CampoImagem({
 
     if (!/^https?:\/\//i.test(texto)) {
       setErro('O link precisa começar com http:// ou https://')
-      return
+      return false
     }
 
     setErro('')
@@ -96,11 +96,13 @@ export default function CampoImagem({
     onMudar(texto)
     setLink('')
     setLinkAberto(false)
+    return true
   }
 
   function remover() {
     setErro('')
     setLinkAberto(false)
+    setPreviaFalhou(false)
     onMudar('')
   }
 
@@ -147,7 +149,7 @@ export default function CampoImagem({
 
           <div className="img__acoes">
             <button
-              className="botao botao--secundario botao--pequeno"
+              className="img__botao"
               type="button"
               onClick={() => arquivoRef.current?.click()}
               disabled={desabilitado || enviando}
@@ -156,7 +158,7 @@ export default function CampoImagem({
             </button>
 
             <button
-              className="botao botao--secundario botao--pequeno"
+              className="img__botao"
               type="button"
               onClick={remover}
               disabled={desabilitado || enviando}
@@ -208,29 +210,43 @@ export default function CampoImagem({
 
       {erro && <p className="img__erro">{erro}</p>}
 
+      {/*
+       * Não é <form>: o campo costuma ficar dentro do formulário da tela
+       * (Loja, por exemplo), e formulário dentro de formulário o navegador
+       * ignora — o Enter recarregava a página em vez de aplicar o link.
+       */}
       {linkAberto ? (
-        <form className="img__link" onSubmit={aplicarLink}>
+        <div className="img__link">
           <input
             value={link}
             onChange={(evento) => setLink(evento.target.value)}
+            onKeyDown={(evento) => {
+              if (evento.key === 'Enter' && aplicarLink(evento)) evento.currentTarget.blur()
+            }}
             placeholder="https://…"
             aria-label="Endereço da imagem"
             autoFocus
           />
-          <button className="botao botao--pequeno" type="submit" disabled={!link.trim()}>
+          <button
+            className="img__botao img__botao--laranja"
+            type="button"
+            onClick={aplicarLink}
+            disabled={!link.trim()}
+          >
             Usar
           </button>
           <button
-            className="botao botao--secundario botao--pequeno"
+            className="img__botao"
             type="button"
             onClick={() => {
               setLinkAberto(false)
               setLink('')
+              setErro('')
             }}
           >
             Cancelar
           </button>
-        </form>
+        </div>
       ) : (
         !enviando && (
           <button

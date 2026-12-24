@@ -1,1032 +1,1817 @@
-/* Tela de Configurações: por enquanto, os tempos de atendimento. */
-
-.config__tempos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--esp-4);
-}
-
-/* Cada etapa é um cartão: nome, o que conta e o campo. */
-.config__campo {
-  display: grid;
-  align-content: start;
-  gap: 3px;
-  padding: var(--esp-4);
-  border: 1px solid var(--painel-borda);
-  border-radius: 12px;
-  background: var(--painel-fundo);
-  cursor: text;
-}
-
-.config__campo:focus-within {
-  border-color: var(--cor-destaque);
-  background: #fff;
-}
-
-.config__campo-nome {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.config__campo-ajuda {
-  font-size: 12.5px;
-  color: var(--cor-texto-fraco);
-  line-height: 1.35;
-}
-
-/* Campo numérico com a unidade colada, para ninguém digitar "min". */
-.config__entrada {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.config__entrada input {
-  width: 84px;
-  padding: 8px 10px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  font-family: var(--fonte-mono);
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  color: var(--painel-texto);
-}
-
-.config__entrada input:focus {
-  outline: 2px solid color-mix(in srgb, var(--cor-destaque) 30%, transparent);
-  outline-offset: 1px;
-  border-color: var(--cor-destaque);
-}
-
-.config__entrada span {
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--painel-fraco);
-}
-
-.config__resumo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--esp-3);
-  padding-top: var(--esp-4);
-  border-top: 1px dashed var(--painel-borda);
-  font-size: 14px;
-  color: var(--cor-texto-fraco);
-}
-
-.config__resumo strong {
-  font-family: var(--fonte-mono);
-  font-size: 13.5px;
-  color: var(--painel-texto);
-}
-
-.config__loja {
-  font-size: 13px;
-  color: var(--cor-texto-fraco);
-}
-
-.config__loja strong {
-  color: var(--painel-texto);
-  font-weight: 600;
-}
-
-/* ---------- Abas de Configurações ---------- */
-
 /*
- * Três abas, uma rota cada. No desktop quem navega é o submenu da lateral;
- * esta faixa só acende no celular, onde a barra de baixo não comporta subitem.
- * Lá ela vira uma fileira que rola de lado — o corte à direita é a dica de que
- * existe mais aba, e nenhuma delas é espremida até virar sigla.
+ * Configurações — design v2.
+ *
+ * Mesma linguagem do Cardápio: fundo creme, cartão branco de borda fina, raio
+ * 14 e laranja só na ação. A tela tem três abas (Funcionamento, Entrega e
+ * Loja), cada uma numa rota própria.
+ *
+ * - Desktop (> 1024px): título à esquerda e ações à direita; quem navega entre
+ *   as abas é o submenu da lateral.
+ * - Tablet (641–1024px): faixa de abas e ações logo abaixo do título; as seções
+ *   de Loja empilham (prévia em cima, campos embaixo).
+ * - Celular (≤ 640px): uma coluna, ações centralizadas, cartões de 16px de
+ *   respiro e a grade da semana em duas linhas por dia.
  */
-.config__abas {
-  display: none;
+
+.config {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 36px 44px 48px;
+  color: var(--cor-preto);
+}
+
+.config button,
+.config a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.config button {
+  font-family: inherit;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.config__cabecalho {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+.config__titulo-bloco {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
-  width: fit-content;
-  max-width: 100%;
-  /* Aproxima a faixa do título e do conteúdo, sem brigar com o gap da página. */
-  margin-block: calc(var(--esp-3) * -1);
-  padding: 4px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 12px;
-  background: var(--painel-fundo);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.config__abas::-webkit-scrollbar {
-  display: none;
-}
-
-.config__aba {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  padding: 8px 14px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 550;
-  color: var(--cor-texto-fraco);
-  text-decoration: none;
-  white-space: nowrap;
-  scroll-snap-align: start;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.config__aba:hover {
-  background: rgba(255, 255, 255, 0.75);
-  color: var(--painel-texto);
-  text-decoration: none;
-}
-
-.config__aba svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
-.config__aba--ativa,
-.config__aba--ativa:hover {
-  background: var(--cor-superficie);
-  color: var(--painel-texto);
-  box-shadow: 0 1px 2px rgba(23, 20, 16, 0.07), 0 10px 22px -18px rgba(23, 20, 16, 0.6);
-}
-
-.config__aba--ativa svg {
-  color: var(--cor-destaque);
-}
-
-.config__aba:focus-visible {
-  outline: 2px solid var(--cor-destaque);
-  outline-offset: 2px;
-}
-
-/*
- * Conteúdo da aba. O display sai daqui (e não do div puro) para manter o mesmo
- * respiro entre seções que a página tinha. O [hidden] precisa vencer esse
- * display — sem isso a aba fechada continuaria ocupando espaço.
- */
-.config__painel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-6);
-}
-
-.config__painel[hidden] {
-  display: none;
-}
-
-/* Cabeçalho de aba: explicação à esquerda, salvar à direita. */
-.config__barra {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--esp-3);
-  flex-wrap: wrap;
-}
-
-.config__barra .painel__ajuda {
-  flex: 1 1 300px;
-  margin: 0;
-}
-
-/* Salvar que acompanha a seção — sem botão solto no topo da página. */
-.config__acoes {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
-  margin-left: auto;
-}
-
-@media (max-width: 1024px) {
-  /* Sem lateral, sem submenu: a troca de seção volta para dentro da página. */
-  .config__abas {
-    display: flex;
-  }
-}
-
-@media (max-width: 620px) {
-  .config__abas {
-    width: 100%;
-    margin-block: calc(var(--esp-2) * -1);
-  }
-
-  /* Alvo de dedo: a faixa rola, então a aba pode ser mais alta. */
-  .config__aba {
-    padding: 11px 12px;
-  }
-
-  .config__barra {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .config__barra .painel__ajuda {
-    flex: none;
-  }
-
-  .config__barra .horarios__salvar {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .config__acoes {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-start;
-  }
-
-  /* No celular os botões dividem a linha e o Salvar ocupa a sobra: alvo
-     grande, sem um botãozinho solto no canto. */
-  .config__acoes > .botao {
-    flex: 1 1 auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .config__aba {
-    transition: none;
-  }
-}
-
-/* ---------- Identidade da loja ---------- */
-
-.identidade {
-  display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
-  gap: var(--esp-5);
-  align-items: start;
-}
-
-/* Cartão de prévia: mostra o efeito da troca antes de salvar. */
-.identidade__previa {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--cor-borda);
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.identidade__previa-titulo {
-  padding: 11px 14px 9px;
-  font-family: var(--fonte-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cor-neutro);
-}
-
-.identidade__previa-capa {
-  display: grid;
-  place-items: center;
-  height: 104px;
-  padding: 0 16px;
-  /* Mesmo tratamento do cardápio: a arte inteira, sem corte. */
-  background-color: #191410;
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.identidade__previa-dica {
-  font-size: 10.5px;
-  line-height: 1.35;
-  text-align: center;
-  color: #fff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-}
-
-.identidade__previa-rodape {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px 16px;
+  flex: 1 1 360px;
   min-width: 0;
 }
 
-.identidade__previa-logo {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 auto;
-  /* Sobe um pouco para encostar na capa, como no cardápio. */
-  margin-top: -20px;
-  border: 3px solid #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  color: #fff;
-  font-family: var(--fonte-titulo);
-  font-size: 20px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px -4px rgba(20, 22, 31, 0.5);
+.config__titulo {
+  color: var(--cor-preto);
+  font-size: 26px;
+  font-weight: var(--peso-semi);
+  line-height: 34px;
+  letter-spacing: -0.02em;
 }
 
-.identidade__previa-logo img {
-  display: block;
+.config__subtitulo {
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* No desktop a faixa some: quem navega é o submenu da lateral. */
+.config__abas {
+  display: none;
+}
+
+.config__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.config__pendente,
+.config__salvo {
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.config__pendente {
+  color: var(--cor-preto-fraco);
+}
+
+.config__salvo {
+  color: var(--cor-ok);
+  font-weight: var(--peso-semi);
+}
+
+.config__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-10);
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.config__botao:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.config__botao--claro {
+  border-color: var(--cor-borda);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+}
+
+.config__botao--claro:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+  background: #fbfbfa;
+}
+
+.config__botao--laranja {
+  padding: 0 20px;
+  border-color: var(--cor-laranja);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+}
+
+.config__botao--laranja:hover:not(:disabled) {
+  border-color: var(--cor-laranja-escuro);
+  background: var(--cor-laranja-escuro);
+}
+
+.config__botao:disabled {
+  cursor: not-allowed;
+}
+
+.config__botao--laranja:disabled {
+  opacity: 0.6;
+}
+
+.config__botao--pequeno {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--raio-8);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.config__painel {
+  margin-top: 27px;
+}
+
+.config__form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.config__rodape-secao {
+  display: flex;
+  flex-direction: column;
+}
+
+.config__carregando {
+  margin-top: 28px;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.config__falha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  border: 1px solid rgba(180, 55, 44, 0.28);
+  border-radius: var(--raio-14);
+  background: #fdf3f1;
+  color: #8f2a21;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.config__aviso {
+  padding: 12px 14px;
+  border-radius: var(--raio-12);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.config__aviso--erro {
+  border: 1px solid rgba(180, 55, 44, 0.28);
+  background: #fdf3f1;
+  color: #8f2a21;
+}
+
+.config__nota {
+  margin-top: 14px;
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+/* Nota que fecha a aba Funcionamento, fora do cartão de pagamentos. */
+.config-nota {
+  margin-top: 14px;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ---------- Seção (cartão branco) ---------- */
+
+.config-secao {
+  padding: 24px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+}
+
+.config-secao__titulo {
+  margin: 0;
+  color: var(--cor-preto);
+  font-size: 17px;
+  font-weight: var(--peso-semi);
+  line-height: 25px;
+}
+
+.config-secao__ajuda {
+  margin-top: 6px;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.config-secao__recado {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+/* ---------- Campos ---------- */
+
+.config-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.config-campo__rotulo {
+  color: var(--cor-preto-fraco);
+  font-size: 11px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.config-campo__entrada,
+.config-textarea {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #fff;
+  min-width: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.identidade__previa-texto {
+.config-campo__entrada {
+  height: 44px;
+  padding: 0 13px;
+}
+
+.config-textarea {
+  display: block;
+  min-height: 60px;
+  padding: 10px 13px;
+  resize: vertical;
+}
+
+.config-campo__entrada::placeholder,
+.config-textarea::placeholder {
+  color: var(--cor-preto-fraco);
+  opacity: 1;
+}
+
+.config-campo__entrada:focus,
+.config-textarea:focus {
+  outline: none;
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+}
+
+.config-campo__entrada:hover:not(:focus),
+.config-textarea:hover:not(:focus) {
+  border-color: var(--cor-cinza-claro);
+}
+
+/* ---------- Interruptores e caixas de marcar ---------- */
+
+.config-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: #d8dae6;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.config-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cor-branco);
+  box-shadow: 0 1px 2px rgba(11, 11, 11, 0.22);
+  transition: transform 0.18s ease;
+}
+
+.config-switch:checked {
+  background: var(--cor-laranja);
+}
+
+.config-switch:checked::after {
+  transform: translateX(18px);
+}
+
+.config-switch--laranja:checked {
+  background: var(--cor-laranja);
+}
+
+.config-switch--verde:checked {
+  background: var(--cor-ok);
+}
+
+/* 52x30 — pausa de emergência no topo de Funcionamento. */
+.config-switch--grande {
+  width: 52px;
+  height: 30px;
+}
+
+.config-switch--grande::after {
+  width: 24px;
+  height: 24px;
+}
+
+.config-switch--grande:checked::after {
+  transform: translateX(22px);
+}
+
+/* 44x26 — "Mostrar os horários" no rodapé da Loja. */
+.config-switch--medio {
+  width: 44px;
+  height: 26px;
+}
+
+.config-switch--medio::after {
+  width: 20px;
+  height: 20px;
+}
+
+.config-switch--medio:checked::after {
+  transform: translateX(18px);
+}
+
+.config-switch:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.config-switch:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.config-check {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid #cfcfc9;
+  border-radius: 4.4px;
+  background: var(--cor-branco);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.config-check:checked {
+  border-color: var(--cor-laranja);
+  background: var(--cor-laranja);
+}
+
+.config-check:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--cor-branco);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.config-check--verde:checked {
+  border-color: var(--cor-ok);
+  background: var(--cor-ok);
+}
+
+.config-check--medio {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.config-check--medio:checked::after {
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 8px;
+}
+
+.config-check:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+ * FUNCIONAMENTO
+ * ============================================================ */
+
+/* ---------- Aceitando pedidos ---------- */
+
+.config-status {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.config-status__texto {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.config-status__farol {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--cor-cinza-claro);
+}
+
+.config-status__farol--aberto {
+  background: var(--cor-ok);
+}
+
+.config-status__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.config-status__titulo {
+  margin: 0;
+  color: var(--cor-preto);
+  font-size: 17px;
+  font-weight: var(--peso-semi);
+  line-height: 25px;
+}
+
+.config-status__ajuda {
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.config-status__controle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.config-status__legenda {
+  color: var(--cor-preto-fraco);
+  font-size: 10px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* ---------- Semana ---------- */
+
+.semana {
+  display: flex;
+  flex-direction: column;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semana__dia {
+  display: grid;
+  grid-template-columns: 154px 208px 84px minmax(0, 1fr) 118px;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.semana__dia:last-child {
+  border-bottom: 0;
+}
+
+.semana__nome {
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 21px;
+}
+
+.semana__horas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.semana__hora {
+  width: 96px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-8);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-medio);
+  line-height: 19px;
+  color-scheme: light;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.semana__hora::-webkit-calendar-picker-indicator {
+  margin-left: auto;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.semana__hora:hover:not(:disabled):not(:focus) {
+  border-color: var(--cor-cinza-claro);
+}
+
+.semana__hora:focus {
+  outline: none;
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+}
+
+.semana__hora:disabled {
+  background: var(--cor-cinza-fundo);
+  color: var(--cor-cinza-claro);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.semana__hora:disabled::-webkit-calendar-picker-indicator {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.semana__as {
+  width: 15px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+  text-align: center;
+}
+
+.semana__aberto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+  cursor: pointer;
+}
+
+.semana__aplicar {
+  justify-self: end;
+  width: 118px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-8);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.semana__aplicar:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+  background: #fbfbfa;
+}
+
+.semana__aplicar:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.semana__aplicar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Fluxo de pedidos ---------- */
+
+.config-fluxo__cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.config-fluxo__rotulo {
+  color: var(--cor-preto);
+  font-size: 13.5px;
+  font-weight: var(--peso-semi);
+  line-height: 20px;
+}
+
+.config-fluxo__contagem {
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.config-fluxo__cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.config-fluxo__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 102px;
+  padding: 36px 12px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-cinza-fundo);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.config-fluxo__card:hover {
+  border-color: var(--cor-cinza-claro);
+}
+
+.config-fluxo__card--ativa,
+.config-fluxo__card--ativa:hover {
+  border-color: #ec926a;
+  background: #fef5f0;
+}
+
+.config-fluxo__card:focus-within {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.config-fluxo__check {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.config-fluxo__check:focus-visible {
+  outline: none;
+}
+
+.config-fluxo__numero {
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  color: var(--cor-cinza-claro);
+  font-size: 10.5px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
+  letter-spacing: 0.6px;
+}
+
+.config-fluxo__nome {
+  color: var(--cor-preto-fraco);
+  font-size: 13.5px;
+  font-weight: var(--peso-semi);
+  line-height: 19px;
+}
+
+.config-fluxo__card--ativa .config-fluxo__nome {
+  color: var(--cor-preto);
+}
+
+.config-fluxo__ajuda {
+  margin-top: 2px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.config-fluxo__auto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 69px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-cinza-fundo);
+}
+
+.config-fluxo__auto-texto {
   display: flex;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
 }
 
-.identidade__previa-texto strong {
-  font-family: var(--fonte-titulo);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.config-fluxo__auto-titulo {
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 21px;
 }
 
-.identidade__previa-texto code {
-  font-family: var(--fonte-mono);
-  font-size: 10.5px;
-  color: var(--cor-neutro);
+.config-fluxo__auto-ajuda {
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 18px;
 }
 
-.identidade__form {
+.config-fluxo__auto .config-switch {
+  margin-top: 2px;
+}
+
+.config-fluxo__nota {
+  margin-top: 12px;
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.config-fluxo__nota strong {
+  color: var(--cor-preto);
+  font-weight: var(--peso-semi);
+}
+
+/* ---------- Formas de pagamento ---------- */
+
+.config-pagamentos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.config-pagamento {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-4);
+  gap: 6px;
+  min-height: 92px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-cinza-fundo);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.config-pagamento:hover {
+  border-color: var(--cor-cinza-claro);
+}
+
+.config-pagamento:focus-within {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.config-pagamento__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.config-pagamento__nome {
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 21px;
+}
+
+.config-pagamento__ajuda {
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.config-pagamento--desligado {
+  background: #f8f8f6;
+}
+
+.config-pagamento--desligado .config-pagamento__nome {
+  color: var(--cor-preto-fraco);
+}
+
+/* ============================================================
+ * LOJA
+ * ============================================================ */
+
+.loja-identidade {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.loja-identidade__lado {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   min-width: 0;
 }
 
-.identidade__cor {
+.loja-identidade__campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.loja-identidade__arquivos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.loja-dica {
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.config-campo > .loja-dica {
+  margin-top: 2px;
+}
+
+/* ---------- Prévia "como o cliente vê" ---------- */
+
+.loja-previa {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-14);
+  background: var(--cor-branco);
+  overflow: hidden;
+}
+
+.loja-previa__topo {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+  height: 35px;
+  padding: 11px 14px 0;
+  color: var(--cor-preto-fraco);
+  font-size: 10px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.loja-previa__capa {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  flex: none;
+  height: 120px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
-.identidade__cor input[type='color'] {
+.loja-previa__dica {
+  padding: 0 12px;
+  color: var(--cor-branco);
+  font-size: 10.5px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.loja-previa__rodape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 60px;
+  min-width: 0;
+  padding: 0 14px 0 70px;
+  background: var(--cor-branco);
+}
+
+.loja-previa__logo {
+  position: absolute;
+  top: -6px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--cor-branco);
+  border-radius: var(--raio-12);
+  overflow: hidden;
+  color: var(--cor-branco);
+  font-size: 20px;
+  font-weight: var(--peso-semi);
+  line-height: 30px;
+  box-shadow: 0 1px 3px rgba(11, 11, 11, 0.12);
+}
+
+.loja-previa__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  background: var(--cor-branco);
+  object-fit: contain;
+}
+
+.loja-previa__texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.loja-previa__nome {
+  color: var(--cor-preto);
+  font-size: 15px;
+  font-weight: var(--peso-semi);
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loja-previa__slug {
+  color: var(--cor-preto-fraco);
+  font-size: 10.5px;
+  line-height: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Cor principal ---------- */
+
+.loja-cor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.loja-cor__amostra {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
   width: 44px;
   height: 36px;
-  padding: 0;
+  margin: 0;
+  padding: 2px;
   border: 1px solid var(--cor-borda);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--raio-8);
+  background: var(--cor-branco);
   cursor: pointer;
-  appearance: none;
 }
 
-.identidade__cor input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 3px;
+.loja-cor__amostra::-webkit-color-swatch-wrapper {
+  padding: 0;
 }
 
-.identidade__cor input[type='color']::-webkit-color-swatch {
+.loja-cor__amostra::-webkit-color-swatch {
   border: 0;
   border-radius: 5px;
 }
 
-.identidade__cor code {
-  font-family: var(--fonte-mono);
-  font-size: 12.5px;
-  text-transform: uppercase;
-  color: var(--cor-texto-fraco);
-}
-
-.identidade__dica {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--cor-texto-fraco);
-}
-
-.identidade__acoes {
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--esp-3);
-  padding-top: var(--esp-4);
-  border-top: 1px dashed var(--cor-borda);
-}
-
-@media (max-width: 860px) {
-  .identidade {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 620px) {
-  .config__tempos {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* ---------- Fluxo de pedidos ---------- */
-
-.fluxo {
-  display: grid;
-  gap: var(--esp-4);
-}
-
-.fluxo__grupo {
-  margin: 0;
-  padding: 0;
+.loja-cor__amostra::-moz-color-swatch {
   border: 0;
+  border-radius: 5px;
 }
 
-.fluxo__grupo legend {
-  padding: 0;
-  margin-bottom: 8px;
-}
-
-.fluxo__etapas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-/* Cada etapa e um cartao que se acende quando esta escolhida. */
-.fluxo__etapa {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 12px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 11px;
-  background: var(--painel-fundo);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.fluxo__etapa:hover {
-  border-color: color-mix(in srgb, var(--cor-destaque) 45%, var(--painel-borda));
-}
-
-.fluxo__etapa--ativa {
-  border-color: color-mix(in srgb, var(--cor-destaque) 55%, var(--painel-borda));
-  background: color-mix(in srgb, var(--cor-destaque) 6%, #fff);
-}
-
-.fluxo__etapa input {
-  width: 17px;
-  height: 17px;
-  margin: 2px 0 0;
-  flex-shrink: 0;
-  accent-color: var(--cor-destaque);
-  cursor: pointer;
-}
-
-.fluxo__etapa-texto {
-  display: grid;
-  gap: 2px;
-  font-size: 13.5px;
-}
-
-/* Linha do auto-aceite: texto de um lado, interruptor do outro. */
-.fluxo__auto {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--esp-4);
-  padding: 14px var(--esp-4);
-  border: 1px solid var(--painel-borda);
-  border-radius: 12px;
-  background: #fff;
-  cursor: pointer;
-}
-
-.fluxo__auto-texto {
-  display: grid;
-  gap: 2px;
-  font-size: 14px;
-}
-
-/* Interruptor: o checkbox nativo nao da para estilizar, entao o visual e
-   desenhado no ::before e o input so guarda o estado. */
-.fluxo__interruptor {
-  appearance: none;
-  position: relative;
-  width: 44px;
-  height: 25px;
-  flex-shrink: 0;
-  margin: 0;
-  border-radius: 999px;
-  background: #d8dae6;
-  cursor: pointer;
-  transition: background 0.18s ease;
-}
-
-.fluxo__interruptor::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(20, 22, 31, 0.3);
-  transition: transform 0.18s ease;
-}
-
-.fluxo__interruptor:checked {
-  background: var(--cor-destaque);
-}
-
-.fluxo__interruptor:checked::before {
-  transform: translateX(19px);
-}
-
-.fluxo__interruptor:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--cor-destaque) 45%, transparent);
+.loja-cor__amostra:focus-visible {
+  outline: 2px solid var(--cor-laranja);
   outline-offset: 2px;
 }
 
-.fluxo__acoes {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-3);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fluxo__etapa,
-  .fluxo__interruptor,
-  .fluxo__interruptor::before {
-    transition: none;
-  }
-}
-
-@media (max-width: 620px) {
-  .fluxo__etapas {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .fluxo__auto {
-    align-items: flex-start;
-  }
-
-  .balcao__modos {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* ---------- Retirada no balcão ---------- */
-
-.balcao__modos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.balcao__modo {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 11px 12px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 11px;
-  background: var(--painel-fundo);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.balcao__modo:hover {
-  border-color: color-mix(in srgb, var(--cor-destaque) 45%, var(--painel-borda));
-}
-
-.balcao__modo--ativo {
-  border-color: color-mix(in srgb, var(--cor-destaque) 55%, var(--painel-borda));
-  background: color-mix(in srgb, var(--cor-destaque) 6%, #fff);
-}
-
-.balcao__modo input {
-  width: 16px;
-  height: 16px;
-  margin: 2px 0 0;
-  flex-shrink: 0;
-  accent-color: var(--cor-destaque);
-  cursor: pointer;
-}
-
-.balcao__modo-texto {
-  display: grid;
-  gap: 2px;
-  font-size: 13px;
-}
-
-.balcao__link {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.balcao__link .config__campo {
-  flex: 1;
-  min-width: 220px;
-}
-
-.balcao__link input {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+.loja-cor__hex {
+  color: var(--cor-preto-fraco);
+  font-family: inherit;
   font-size: 12.5px;
+  font-weight: var(--peso-medio);
+  line-height: 18px;
 }
 
-.balcao__copiar {
-  flex-shrink: 0;
-}
-
-/* Link exclusivo: copiar e gerar outro link convivem na mesma linha. O "Gerar
-   novo link" é secundário — o botão forte continua sendo copiar. */
-.balcao__link-area {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.balcao__acoes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.botao.balcao__renovar {
-  background: transparent;
-  color: var(--cor-alerta);
-  border: 1px solid var(--cor-borda);
-}
-
-.botao.balcao__renovar:hover:not(:disabled) {
-  background: #fdf8ec;
-  filter: none;
-}
-
-/* Confirmação do novo link em âmbar: revoga o endereço antigo, mas não apaga
-   nada. Vermelho faria parecer que o pedido ou o cliente vão embora junto. */
-.balcao__confirmar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid #f0d9a8;
-  border-radius: 10px;
-  background: #fdf8ec;
-}
-
-.balcao__confirmar-texto {
+.loja-cor__voltar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-laranja);
   font-size: 12.5px;
-  font-weight: 650;
-  color: #8a5a00;
-}
-
-.balcao__confirmar-botoes {
-  display: flex;
-  gap: 8px;
-}
-
-.balcao__confirmar-botoes button {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-family: var(--fonte);
-  font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
   cursor: pointer;
 }
 
-.balcao__confirmar-sim {
-  background: #b45309;
-  color: #fff;
+.loja-cor__voltar:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.balcao__confirmar-nao {
-  background: #fff;
-  border-color: var(--cor-borda);
-  color: var(--cor-texto);
-}
-
-.balcao__confirmar-botoes button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.balcao__novo-aviso {
-  font-size: 12px;
-  color: var(--cor-ok);
+.loja-cor__voltar:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* ---------- Contato e localização ---------- */
 
-.contato {
+.config-contato {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-4);
+  gap: 12px;
+  margin-top: 16px;
 }
 
-/* O painel__secao já é um cartão branco. Aqui o bloco desce um degrau para o
-   cinza da tela: separa os assuntos sem empilhar borda em cima de borda. */
-.contato__bloco {
+.config-bloco {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-3);
-  padding: var(--esp-4);
-  border: 1px solid var(--painel-borda);
-  border-radius: 12px;
-  background: var(--painel-fundo);
+  padding: 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-cinza-fundo);
 }
 
-.contato__titulo {
-  font-size: 14px;
-  font-weight: 650;
-  color: var(--painel-texto);
-}
-
-.contato__dica {
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--cor-texto-fraco);
-  max-width: 62ch;
-}
-
-/* Endereço em duas linhas: rua/número e complemento/cidade/UF. Áreas nomeadas
-   porque a ordem visual no celular é outra, e mexer em coluna solta vira
-   quebra-cabeça. */
-.contato__endereco {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 96px;
-  grid-template-areas:
-    'rua rua numero'
-    'complemento cidade estado';
-  gap: var(--esp-3);
-}
-
-.contato__rua {
-  grid-area: rua;
-}
-
-.contato__numero {
-  grid-area: numero;
-}
-
-.contato__complemento {
-  grid-area: complemento;
-}
-
-.contato__cidade {
-  grid-area: cidade;
-}
-
-.contato__estado {
-  grid-area: estado;
-}
-
-/* Cabeçalho do bloco de redes: título à esquerda, contador à direita. */
-.contato__cabeca {
+.config-bloco__cabeca {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--esp-3);
-  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.contato__contagem {
-  flex-shrink: 0;
-  padding: 2px 9px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 999px;
-  background: #fff;
-  font-family: var(--fonte-mono);
+.config-bloco__titulo {
+  margin: 0;
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 21px;
+}
+
+.config-bloco__ajuda {
+  margin-top: 1px;
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.config-bloco__contagem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 21px;
+  padding: 0 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
   font-size: 11.5px;
-  color: var(--cor-texto-fraco);
+  font-weight: var(--peso-medio);
+  line-height: 17px;
   white-space: nowrap;
 }
 
-.contato__redes {
+.config-bloco__dica {
+  margin-top: 8px;
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.config-endereco {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-2);
-  margin: 0;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.config-endereco__linha {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+
+.config-endereco__linha--rua {
+  grid-template-columns: minmax(0, 1fr) 150px;
+}
+
+.config-endereco__linha--cidade {
+  grid-template-columns: minmax(0, 1fr) 260px 100px;
+}
+
+/* Redes sociais */
+
+.config-redes__vazio {
+  min-height: 43px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-10);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.config-redes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Uma rede por linha: tipo, link e a lixeira. A lixeira é vermelha só no
-   hover — em repouso ela é neutra para não pedir clique. */
-.contato__rede {
+.config-redes__item {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr) 36px;
-  gap: var(--esp-2);
-  align-items: stretch;
+  grid-template-columns: 168px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
 }
 
-.contato__rede-tipo {
-  display: block;
-}
-
-.contato__rede-tipo select,
-.contato__rede-url {
+.config-redes__tipo,
+.config-redes__url {
   width: 100%;
-  height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  font-family: var(--fonte);
+  min-width: 0;
+  height: 40px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-8);
+  background-color: var(--cor-branco);
+  color: var(--cor-preto);
+  font: inherit;
   font-size: 13px;
-  color: var(--painel-texto);
+  line-height: 19px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.contato__rede-url {
-  font-family: var(--fonte-mono);
-  font-size: 12.5px;
+.config-redes__tipo {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 30px 0 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e69' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  cursor: pointer;
 }
 
-.contato__rede-tipo select:focus,
-.contato__rede-url:focus {
-  outline: 2px solid color-mix(in srgb, var(--cor-destaque) 30%, transparent);
-  outline-offset: 1px;
+.config-redes__url {
+  padding: 0 12px;
 }
 
-.contato__rede-remover {
+.config-redes__url::placeholder {
+  color: var(--cor-preto-fraco);
+  opacity: 1;
+}
+
+.config-redes__tipo:focus,
+.config-redes__url:focus {
+  outline: none;
+  border-color: var(--cor-laranja);
+  box-shadow: 0 0 0 3px rgba(244, 80, 10, 0.14);
+}
+
+.config-redes__remover {
   display: grid;
   place-items: center;
   width: 36px;
-  height: 38px;
-  border: 1px solid var(--painel-borda);
-  border-radius: 9px;
-  background: #fff;
-  color: var(--cor-neutro);
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-8);
+  background: transparent;
+  color: var(--cor-preto-fraco);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    border-color 0.15s ease,
-    background 0.15s ease;
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
-.contato__rede-remover:hover {
+.config-redes__remover:hover {
+  background: rgba(180, 55, 44, 0.1);
   color: var(--cor-erro);
-  border-color: color-mix(in srgb, var(--cor-erro) 35%, var(--painel-borda));
-  background: color-mix(in srgb, var(--cor-erro) 6%, #fff);
 }
 
-.contato__rede-remover:focus-visible {
-  outline: 2px solid var(--cor-erro);
-  outline-offset: 1px;
-}
-
-/* Rótulo só para leitor de tela: o select já se explica pelo conteúdo. */
-.contato__oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.contato__vazio {
-  padding: var(--esp-3);
-  border: 1px dashed var(--painel-borda);
-  border-radius: 10px;
-  background: #fff;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--cor-texto-fraco);
-  max-width: 62ch;
-}
-
-.botao.contato__adicionar {
-  align-self: flex-start;
-}
-
-.contato__limite {
-  margin-top: calc(var(--esp-1) * -1);
-}
-
-/* Interruptor de horários: checkbox de verdade escondido, desenhado por
-   .contato__trilho. Teclado continua funcionando pelo focus-visible. */
-.contato__interruptor {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--esp-3);
-  cursor: pointer;
-}
-
-.contato__interruptor input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.contato__trilho {
-  position: relative;
-  flex-shrink: 0;
-  width: 44px;
-  height: 26px;
-  margin-top: 2px;
-  border-radius: 999px;
-  background: #d3d6e2;
-  transition: background 0.18s ease;
-}
-
-.contato__trilho-bola {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(20, 22, 31, 0.25);
-  transition: transform 0.18s ease;
-}
-
-.contato__interruptor input:checked + .contato__trilho {
-  background: var(--cor-ok);
-}
-
-.contato__interruptor input:checked + .contato__trilho .contato__trilho-bola {
-  transform: translateX(18px);
-}
-
-.contato__interruptor input:focus-visible + .contato__trilho {
-  outline: 2px solid var(--cor-destaque);
+.config-redes__remover:focus-visible {
+  outline: 2px solid var(--cor-laranja);
   outline-offset: 2px;
 }
 
-.contato__interruptor-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.config-redes__adicionar {
+  align-self: flex-start;
+  margin-top: 12px;
 }
 
-.contato__interruptor-texto strong {
-  font-size: 13.5px;
-  font-weight: 650;
-}
+/* Horário no rodapé */
 
-.contato__interruptor-texto span {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--cor-texto-fraco);
-  max-width: 62ch;
-}
-
-.contato__acoes {
+.config-switch-linha {
+  display: inline-flex;
   align-items: center;
-  gap: var(--esp-3);
+  gap: 12px;
+  width: fit-content;
+  cursor: pointer;
 }
 
-@media (max-width: 720px) {
-  .contato__endereco {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      'rua rua'
-      'numero numero'
-      'complemento complemento'
-      'cidade estado';
+.config-bloco--horario .config-switch-linha {
+  margin-top: 14px;
+}
+
+.config-switch-linha__rotulo {
+  color: var(--cor-preto);
+  font-size: 13.5px;
+  font-weight: var(--peso-semi);
+  line-height: 20px;
+}
+
+.config-bloco--horario .config-bloco__ajuda {
+  margin-top: 10px;
+}
+
+/* ============================================================
+ * RESPONSIVO
+ * ============================================================ */
+
+@media (max-width: 1280px) {
+  .config {
+    padding: 34px 34px 48px;
   }
 
-  .contato__rede {
-    grid-template-columns: 116px minmax(0, 1fr) 36px;
+  .loja-identidade {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
   }
 }
 
-@media (max-width: 520px) {
-  .contato__rede {
-    grid-template-columns: minmax(0, 1fr) 36px;
+/* ---------- Tablet e celular: faixa de abas ---------- */
+
+@media (max-width: 1024px) {
+  .config {
+    padding: 24px 28px 60px;
   }
 
-  .contato__rede-tipo {
+  .config__cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .config__titulo-bloco {
+    flex: none;
+  }
+
+  .config__abas {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 4px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-12);
+    background: var(--cor-cinza-fundo);
+  }
+
+  .config__aba {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    padding: 0 6px;
+    border-radius: 9px;
+    color: var(--cor-preto-fraco);
+    font-size: 11.5px;
+    font-weight: var(--peso-medio);
+    line-height: 16px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .config__aba svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  .config__aba:hover {
+    color: var(--cor-preto);
+    text-decoration: none;
+  }
+
+  .config__aba:focus-visible {
+    outline: 2px solid var(--cor-laranja);
+    outline-offset: 2px;
+  }
+
+  .config__aba--ativa {
+    background: var(--cor-branco);
+    color: var(--cor-preto);
+    font-weight: var(--peso-semi);
+    box-shadow: 0 1px 2px rgba(11, 11, 11, 0.06);
+  }
+
+  .config__aba--ativa svg {
+    color: var(--cor-laranja);
+  }
+
+  .config__acoes {
+    margin-left: 0;
+    align-self: flex-end;
+  }
+
+  .config__painel,
+  .config__carregando,
+  .config__falha {
+    margin-top: 18px;
+  }
+
+  .config__form {
+    gap: 32px;
+  }
+
+  /* Semana no tablet: mesma linha de 4 blocos do Figma (620px úteis). */
+  .semana__dia {
+    grid-template-columns: 96px 223px minmax(0, 1fr) 118px;
+  }
+
+  .semana__aberto {
+    padding-left: 17px;
+  }
+
+  .config__nota {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .config-secao {
+    padding: 24px;
+  }
+
+  .config-fluxo__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .loja-identidade {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  /* Endereço no tablet: complemento ocupa a linha inteira, como no Figma. */
+  .config-endereco__linha--rua {
+    grid-template-columns: minmax(0, 1fr) 128px;
+  }
+
+  .config-endereco__linha--cidade {
+    grid-template-columns: minmax(0, 1fr) 100px;
+  }
+
+  .config-endereco__campo--complemento {
     grid-column: 1 / -1;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .contato__trilho,
-  .contato__trilho-bola,
-  .contato__rede-remover {
-    transition: none;
+/* ---------- Celular ---------- */
+
+@media (max-width: 640px) {
+  .config {
+    padding: 20px 18px 40px;
+  }
+
+  .config__cabecalho {
+    gap: 12px;
+  }
+
+  .config__abas {
+    justify-content: space-between;
+    padding: 4px 6px;
+  }
+
+  .config__painel,
+  .config__carregando,
+  .config__falha {
+    margin-top: 20px;
+  }
+
+  .config__form {
+    gap: 20px;
+  }
+
+  .config__titulo-bloco {
+    gap: 2px;
+  }
+
+  .config__titulo {
+    font-size: 20px;
+    line-height: 27px;
+  }
+
+  .config__subtitulo {
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .config__aba {
+    flex: 0 1 auto;
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .config__aba svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .config-nota {
+    font-size: 12.5px;
+    line-height: 17px;
+  }
+
+  .config__acoes {
+    align-self: stretch;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .config__pendente,
+  .config__salvo {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .config-secao {
+    padding: 16px;
+  }
+
+  .config-secao__titulo {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .config-secao__ajuda {
+    margin-top: 3px;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+
+  .config__nota {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  /* Status */
+
+  .config-status {
+    gap: 10px;
+  }
+
+  .config-status__texto {
+    gap: 6px;
+  }
+
+  .config-status__farol {
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+  }
+
+  .config-status__titulo {
+    font-size: 15.5px;
+    line-height: 23px;
+  }
+
+  .config-status__ajuda {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  /* Semana */
+
+  .semana {
+    margin-top: 8px;
+  }
+
+  .semana__dia {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'nome aplicar'
+      'horas aberto';
+    align-items: center;
+    row-gap: 8px;
+    column-gap: 8px;
+    min-height: 0;
+    padding: 12px 0 8px;
+  }
+
+  .semana__nome {
+    grid-area: nome;
+  }
+
+  .semana__horas {
+    grid-area: horas;
+    gap: 6px;
+  }
+
+  .semana__hora {
+    height: 33px;
+    padding: 0 4px 0 8px;
+  }
+
+  .semana__as {
+    width: 14px;
+  }
+
+  .semana__aberto {
+    grid-area: aberto;
+    justify-self: end;
+    padding-left: 0;
+  }
+
+  .semana__aplicar {
+    grid-area: aplicar;
+  }
+
+  /* Fluxo */
+
+  .config-fluxo__cabeca {
+    margin-top: 14px;
+  }
+
+  .config-fluxo__cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .config-fluxo__card {
+    height: 56px;
+    padding: 9px 12px 8px 38px;
+  }
+
+  .config-fluxo__card:hover {
+    border-color: var(--cor-borda);
+  }
+
+  .config-fluxo__card--ativa:hover {
+    border-color: #ec926a;
+  }
+
+  .config-fluxo__check {
+    top: 19px;
+    left: 12px;
+  }
+
+  .config-fluxo__numero {
+    top: 10px;
+    right: 12px;
+  }
+
+  .config-fluxo__nome {
+    font-size: 13.5px;
+    line-height: 19px;
+  }
+
+  .config-fluxo__ajuda {
+    margin-top: 0;
+    font-size: 11.5px;
+    line-height: 16px;
+  }
+
+  .config-fluxo__auto {
+    min-height: 84px;
+    gap: 8px;
+    padding: 11px 14px;
+  }
+
+  .config-fluxo__auto-titulo {
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+
+  .config-fluxo__auto-ajuda {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .config-fluxo__auto .config-switch {
+    margin-top: 1px;
+  }
+
+  .config-fluxo__nota {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  /* Formas de pagamento */
+
+  .config-pagamentos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .config-pagamento {
+    gap: 4px;
+    min-height: 84px;
+    padding: 11px 14px 10px;
+  }
+
+  .config-pagamento__nome {
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+
+  .config-pagamento__ajuda {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  /* Loja */
+
+  .loja-identidade {
+    gap: 20px;
+    margin-top: 16px;
+  }
+
+  .loja-previa__topo {
+    height: 32px;
+    padding: 10px 14px 0;
+  }
+
+  .loja-previa__capa {
+    height: 108px;
+  }
+
+  .loja-previa__rodape {
+    height: 59px;
+    padding: 0 14px 0 66px;
+  }
+
+  .loja-previa__logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .loja-previa__nome {
+    font-size: 14.5px;
+    line-height: 18px;
+  }
+
+  /* Endereço */
+
+  .config-endereco__linha--rua {
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+
+  .config-endereco__linha--cidade {
+    grid-template-columns: minmax(0, 1fr) 60px;
+  }
+
+  .config-endereco__campo--complemento {
+    grid-column: 1 / -1;
+  }
+
+  /* Redes sociais */
+
+  .config-redes__vazio {
+    min-height: 81px;
+  }
+
+  .config-redes__item {
+    grid-template-columns: minmax(0, 1fr) 36px;
+    grid-template-areas:
+      'tipo remover'
+      'url remover';
+    align-items: center;
+    row-gap: 8px;
+  }
+
+  .config-redes__tipo {
+    grid-area: tipo;
+  }
+
+  .config-redes__url {
+    grid-area: url;
+  }
+
+  .config-redes__remover {
+    grid-area: remover;
+    align-self: center;
+  }
+
+  .config-redes__adicionar {
+    align-self: flex-end;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .balcao__modo {
+  .config__botao,
+  .config__aba,
+  .config-switch,
+  .config-switch::after,
+  .config-check,
+  .semana__hora,
+  .semana__aplicar,
+  .config-fluxo__card,
+  .config-pagamento,
+  .config-redes__tipo,
+  .config-redes__url,
+  .config-redes__remover,
+  .config-campo__entrada,
+  .config-textarea {
     transition: none;
   }
 }

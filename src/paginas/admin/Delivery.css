@@ -1,0 +1,523 @@
+/*
+ * Entrega — aba de Configurações (bairros atendidos).
+ *
+ * Mesma linguagem das outras abas: cartões brancos de borda fina e raio 14,
+ * campos de 44px, laranja só na ação principal. A lista de bairros usa uma
+ * grade de quatro colunas (nome, preço, selo, ações) no desktop e no tablet;
+ * no celular cada bairro vira um bloco de três linhas.
+ *
+ * As seções externas (`.config-secao`, `.config-campo`) vêm de
+ * Configuracoes.css. Este arquivo cuida só do que é da Entrega, incluindo a
+ * caixa de confirmação de exclusão (que reaproveita as primitivas do painel).
+ */
+
+.entrega {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--cor-preto);
+}
+
+/* Respiração de 32px entre os dois cartões (o mesmo ritmo das seções de
+ * Funcionamento e Loja). */
+.entrega > .config-secao + .config-secao {
+  margin-top: 12px;
+}
+
+.entrega button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Mensagens ---------- */
+
+.entrega__aviso {
+  padding: 11px 14px;
+  border-radius: var(--raio-10);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.entrega__aviso--erro {
+  border: 1px solid rgba(180, 55, 44, 0.28);
+  background: #fdf3f1;
+  color: #8f2a21;
+}
+
+.entrega__aviso--ok {
+  border: 1px solid rgba(22, 163, 74, 0.28);
+  background: #f1f9f3;
+  color: #146c36;
+}
+
+/* ---------- Formulário (novo / editar bairro) ---------- */
+
+.entrega-form .config-secao__ajuda {
+  margin-top: 3px;
+}
+
+.entrega-form__campos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 16px;
+  margin-top: 16px;
+}
+
+.entrega-form__caixa {
+  position: relative;
+  display: block;
+}
+
+.entrega-form__entrada--sufixo {
+  padding-right: 48px;
+  -moz-appearance: textfield;
+}
+
+.entrega-form__entrada--sufixo::-webkit-outer-spin-button,
+.entrega-form__entrada--sufixo::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.entrega-form__sufixo {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--cor-preto-fraco);
+  font-size: 12px;
+  line-height: 17px;
+  pointer-events: none;
+}
+
+.entrega-form__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 16px;
+}
+
+.entrega-form__atendido {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cor-preto);
+  font-size: 13px;
+  line-height: 19px;
+  cursor: pointer;
+}
+
+.entrega-form__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ---------- Botões ---------- */
+
+.entrega-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-8);
+  background: var(--cor-branco);
+  color: var(--cor-preto);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.entrega-botao:hover:not(:disabled) {
+  border-color: var(--cor-cinza-claro);
+  background: #fbfbfa;
+}
+
+.entrega-botao:focus-visible {
+  outline: 2px solid var(--cor-laranja);
+  outline-offset: 2px;
+}
+
+.entrega-botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.entrega-botao--claro {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--raio-10);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.entrega-botao--laranja {
+  height: 44px;
+  padding: 0 18px;
+  border-color: var(--cor-laranja);
+  border-radius: var(--raio-10);
+  background: var(--cor-laranja);
+  color: var(--cor-branco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.entrega-botao--laranja:hover:not(:disabled) {
+  border-color: var(--cor-laranja-escuro);
+  background: var(--cor-laranja-escuro);
+}
+
+.entrega-botao--laranja:disabled {
+  opacity: 0.6;
+}
+
+.entrega-botao--atualizar {
+  flex: none;
+  height: 30px;
+  padding: 0 11px;
+}
+
+.entrega-botao--atualizar svg {
+  flex: none;
+}
+
+/* ---------- Lista de bairros ---------- */
+
+.entrega-lista__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entrega-lista__itens {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entrega-bairro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto auto;
+  align-items: center;
+  column-gap: 24px;
+  min-height: 64px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.entrega-lista__itens .entrega-bairro:last-child {
+  border-bottom: 0;
+}
+
+.entrega-bairro__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.entrega-bairro__nome {
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-semi);
+  line-height: 21px;
+}
+
+.entrega-bairro__tempo {
+  color: var(--cor-preto-fraco);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.entrega-bairro__preco {
+  color: var(--cor-preto);
+  font-size: 14px;
+  font-weight: var(--peso-medio);
+  line-height: 21px;
+  white-space: nowrap;
+}
+
+.entrega-bairro__selo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 47px;
+  height: 21px;
+  padding: 0 10px;
+  border: 1px solid var(--cor-preto-fraco);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-branco);
+  color: var(--cor-preto-fraco);
+  font-size: 10.5px;
+  font-weight: var(--peso-semi);
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.entrega-bairro__selo--ativo {
+  border-color: var(--cor-ok);
+  color: var(--cor-ok);
+}
+
+.entrega-bairro__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Bairro desativado: o texto e o preço recuam; as ações continuam legíveis
+ * (é por elas que ele volta a ficar ativo). */
+.entrega-bairro--inativo .entrega-bairro__nome,
+.entrega-bairro--inativo .entrega-bairro__preco {
+  color: var(--cor-preto-fraco);
+}
+
+.entrega-bairro--inativo .entrega-bairro__tempo {
+  color: var(--cor-preto-fraco);
+}
+
+.entrega-vazio {
+  margin-top: 12px;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* ---------- Confirmação de exclusão ---------- */
+
+.entrega-dialogo.painel-modal {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--raio-22);
+}
+
+.entrega-dialogo__caixa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 26px 28px 24px;
+  overflow-y: auto;
+}
+
+.entrega-dialogo__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--raio-12);
+  background: rgba(180, 55, 44, 0.1);
+  color: var(--cor-erro);
+}
+
+.entrega-dialogo__titulo {
+  margin: 0;
+  color: var(--cor-preto);
+  font-size: 20px;
+  font-weight: var(--peso-semi);
+  line-height: 27px;
+  letter-spacing: -0.02em;
+}
+
+.entrega-dialogo__texto {
+  margin: 0;
+  color: var(--cor-preto-fraco);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.entrega-dialogo__texto strong {
+  color: var(--cor-preto);
+  font-weight: var(--peso-semi);
+}
+
+.entrega-dialogo__erro {
+  margin: 0;
+  color: var(--cor-erro);
+  font-size: 12px;
+  font-weight: var(--peso-medio);
+  line-height: 18px;
+}
+
+.entrega-dialogo__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.entrega-dialogo__confirmar.painel-botao {
+  min-width: 140px;
+  padding: 0 16px;
+  border-color: var(--cor-erro);
+  background: var(--cor-erro);
+  color: var(--cor-branco);
+}
+
+.entrega-dialogo__confirmar.painel-botao:hover:not(:disabled) {
+  border-color: #9a2c22;
+  background: #9a2c22;
+}
+
+/* ============================================================
+ * RESPONSIVO
+ * ============================================================ */
+
+/* Tablet (641–1024px): mesma grade de três campos e mesma linha de bairro,
+ * só que mais estreitas. O respiro entre cartões segue 32px. */
+
+@media (max-width: 1024px) {
+  .entrega-form__rodape {
+    margin-top: 16px;
+  }
+
+  /* No tablet a coluna do nome precisa caber "Jardim Paulista" inteiro, como
+   * no Figma: o preço encolhe de 120 para 84px (cabe "R$ 12,00") e o respiro
+   * cai para 16px, sobrando ~149px para o nome. As colunas caem quase nas
+   * mesmas posições do Figma (preço ~x305, selo ~x405, ações ~x471). */
+  .entrega-bairro {
+    grid-template-columns: minmax(0, 1fr) 84px auto auto;
+    column-gap: 16px;
+  }
+}
+
+/* Celular */
+
+@media (max-width: 640px) {
+  .entrega {
+    gap: 20px;
+  }
+
+  .entrega > .config-secao + .config-secao {
+    margin-top: 0;
+  }
+
+  .entrega-form .config-secao__ajuda {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .entrega-form__campos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .entrega-form__rodape {
+    gap: 12px 10px;
+    margin-top: 16px;
+  }
+
+  .entrega-form__acoes {
+    gap: 8px;
+  }
+
+  .entrega-botao--claro,
+  .entrega-botao--laranja {
+    padding: 0 14px;
+  }
+
+  .entrega-lista__itens {
+    margin-top: 12px;
+  }
+
+  .entrega-bairro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'texto selo'
+      'texto preco'
+      'acoes acoes';
+    align-items: start;
+    column-gap: 8px;
+    row-gap: 0;
+    min-height: 0;
+    padding: 12px 0 6px;
+  }
+
+  .entrega-bairro__texto {
+    grid-area: texto;
+    align-self: start;
+    gap: 3px;
+  }
+
+  .entrega-bairro__nome {
+    line-height: 21px;
+  }
+
+  .entrega-bairro__tempo {
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+
+  .entrega-bairro__selo {
+    grid-area: selo;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .entrega-bairro__preco {
+    grid-area: preco;
+    justify-self: end;
+    align-self: end;
+    width: 140px;
+    max-width: 100%;
+    font-size: 12.5px;
+    line-height: 18px;
+    text-align: right;
+  }
+
+  .entrega-bairro__acoes {
+    grid-area: acoes;
+    justify-self: end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .entrega-bairro__acoes .entrega-botao {
+    height: 30px;
+    padding: 0 13px;
+  }
+
+  .entrega-dialogo__caixa {
+    padding: 22px 22px 20px;
+  }
+
+  .entrega-dialogo__acoes {
+    flex-wrap: wrap;
+  }
+
+  .entrega-dialogo__acoes .painel-botao {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrega-botao {
+    transition: none;
+  }
+}

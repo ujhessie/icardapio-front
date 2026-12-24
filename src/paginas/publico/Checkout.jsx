@@ -28,6 +28,9 @@ const PAGAMENTOS = [
   { valor: 'dinheiro', rotulo: 'Dinheiro' },
 ]
 
+// Mesma ordem e mesmos valores do enum do servidor (`FORMAS_PAGAMENTO`).
+const FORMAS_PADRAO = ['pix', 'cartao', 'dinheiro']
+
 // Ordem em que o foco visita os campos: o primeiro erro ganha o cursor.
 const ORDEM_CAMPOS = ['nome', 'telefone', 'bairroId', 'rua', 'numero', 'troco']
 
@@ -38,6 +41,21 @@ export default function Checkout() {
   const { itens, subtotal, limpar, quantidadeTotal } = useCarrinho()
 
   const { loja, bairros } = dados
+
+  // A loja escolhe no painel quais formas o cliente pode usar. Loja antiga
+  // (sem o campo) ou resposta antiga em cache aceita as três.
+  const pagamentosDisponiveis = useMemo(() => {
+    const salvas = loja?.formasPagamento
+    const ligadas = Array.isArray(salvas)
+      ? FORMAS_PADRAO.filter((forma) => salvas.includes(forma))
+      : []
+    const disponiveis = ligadas.length > 0 ? ligadas : FORMAS_PADRAO
+
+    return PAGAMENTOS.filter((opcao) => disponiveis.includes(opcao.valor))
+  }, [loja?.formasPagamento])
+
+  // O cardápio recarrega sozinho: se a forma escolhida sair do ar, o rádio
+  // precisa acompanhar a primeira que sobrou em vez de enviar uma recusada.
 
   // Loja que escolheu "só com o link" ou desligou a retirada não mostra a opção
   // para quem chegou sem o código. O servidor recusa de novo no envio.
@@ -69,6 +87,14 @@ export default function Checkout() {
   const [enviado, setEnviado] = useState(false)
   const erroRef = useRef(null)
 
+  // Se a forma escolhida saiu do ar (ou nunca esteve ligada), vale a primeira
+  // disponível na ordem do cardápio.
+  const pagamento = pagamentosDisponiveis.some(
+    (opcao) => opcao.valor === formulario.pagamento,
+  )
+    ? formulario.pagamento
+    : pagamentosDisponiveis[0].valor
+
   useEffect(() => {
     if (!enviado && quantidadeTotal === 0) {
       navegar(`/${slug}`, { replace: true })
@@ -79,6 +105,12 @@ export default function Checkout() {
   useEffect(() => {
     if (erro) erroRef.current?.scrollIntoView({ block: 'center' })
   }, [erro])
+
+  useEffect(() => {
+    if (formulario.pagamento === pagamento) return
+
+    setFormulario((atual) => ({ ...atual, pagamento }))
+  }, [formulario.pagamento, pagamento])
 
   const bairro = useMemo(
     () => bairros.find((item) => item._id === formulario.bairroId) || null,
@@ -164,7 +196,7 @@ export default function Checkout() {
 
     let trocoPara = 0
 
-    if (formulario.pagamento === 'dinheiro' && formulario.troco.trim()) {
+    if (pagamento === 'dinheiro' && formulario.troco.trim()) {
       trocoPara = paraCentavos(formulario.troco)
 
       if (!Number.isInteger(trocoPara)) {
@@ -184,7 +216,7 @@ export default function Checkout() {
         quantidade: item.quantidade,
         observacao: item.observacao,
       })),
-      pagamento: formulario.pagamento,
+      pagamento,
       trocoPara,
       observacao: formulario.observacao,
     }
@@ -491,18 +523,18 @@ export default function Checkout() {
             <h2 className="loja__bloco-titulo">Pagamento</h2>
 
             <div className="loja__pagamentos">
-              {PAGAMENTOS.map((opcao) => (
+              {pagamentosDisponiveis.map((opcao) => (
                 <label
                   key={opcao.valor}
                   className={`loja__tipo ${
-                    formulario.pagamento === opcao.valor ? 'loja__tipo--ativo' : ''
+                    pagamento === opcao.valor ? 'loja__tipo--ativo' : ''
                   }`}
                 >
                   <input
                     type="radio"
                     name="pagamento"
                     value={opcao.valor}
-                    checked={formulario.pagamento === opcao.valor}
+                    checked={pagamento === opcao.valor}
                     onChange={() =>
                       setFormulario({ ...formulario, pagamento: opcao.valor })
                     }
@@ -512,7 +544,7 @@ export default function Checkout() {
               ))}
             </div>
 
-            {formulario.pagamento === 'dinheiro' && (
+            {pagamento === 'dinheiro' && (
               <label
                 className={`loja__campo ${errosCampos.troco ? 'loja__campo--erro' : ''}`}
               >

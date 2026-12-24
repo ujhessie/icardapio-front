@@ -134,9 +134,11 @@
   font-weight: var(--peso-medio);
 }
 
-/* Grupo com o filho aberto: só clareia o texto. */
-.casca__item--secao {
+.casca__item--secao,
+.casca__item--secao:hover {
+  background: var(--cor-laranja);
   color: var(--cor-branco);
+  font-weight: var(--peso-medio);
 }
 
 .casca__item--breve {
@@ -674,13 +676,144 @@
   font-weight: var(--peso-semi);
 }
 
-/* ---------- Celular / tablet ---------- */
+/* ---------- Tablet: trilho de ícones ---------- */
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .casca__lateral {
+    align-items: center;
+    width: 92px;
+    padding: 20px 10px 18px;
+  }
+
+  .casca__marca {
+    justify-content: center;
+  }
+
+  .casca__marca-texto,
+  .casca__rotulo,
+  .casca__submenu,
+  .casca__seta,
+  .casca__usuario-texto {
+    display: none;
+  }
+
+  .casca__marca-icone {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--raio-10);
+    font-size: 22px;
+  }
+
+  .casca__menu {
+    gap: 4px;
+    margin-top: 26px;
+    width: 100%;
+  }
+
+  .casca__item {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 72px;
+    min-height: 52px;
+    height: 52px;
+    margin: 0 auto;
+    padding: 4px 2px;
+    border-radius: var(--raio-10);
+    font-size: 8.5px;
+    line-height: 13px;
+    text-align: center;
+  }
+
+  .casca__item-texto {
+    flex: none;
+  }
+
+  .casca__icone {
+    width: 20px;
+    height: 20px;
+  }
+
+  .casca__contador {
+    position: absolute;
+    top: 3px;
+    right: 12px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 4px;
+    background: var(--cor-laranja);
+    font-size: 9px;
+  }
+
+  .casca__item--ativo .casca__contador {
+    background: var(--cor-branco);
+    color: var(--cor-laranja);
+  }
+
+  .casca__item--secao {
+    color: var(--cor-branco);
+  }
+
+  .casca__lateral-rodape {
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .casca__dock {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .casca__dock-botao {
+    width: 34px;
+    height: 32px;
+  }
+
+  .casca__dock-botao .casca__icone {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* O caixa tem 34px e fica centrado no trilho de 92px (29px de folga de
+   * cada lado): 34 + 29 + 14 = 77, ou seja, 14px à direita do trilho. */
+  .casca__alertas-painel {
+    bottom: -8px;
+    left: calc(100% + 43px);
+  }
+
+  .casca__usuario {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .casca__avatar {
+    width: 34px;
+    height: 34px;
+    background: var(--cor-laranja);
+    font-size: 14px;
+  }
+
+  .casca__sair {
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--cor-cinza-claro);
+    font-size: 10px;
+    line-height: 13px;
+  }
+}
+
+/* ---------- Celular ---------- */
 
 .casca__inferior {
   display: none;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 640px) {
   .casca__lateral {
     display: none;
   }

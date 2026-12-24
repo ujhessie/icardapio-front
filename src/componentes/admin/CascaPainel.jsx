@@ -34,6 +34,7 @@ const MENU_LOJA = [
   },
   {
     para: '/admin/cardapio',
+    fim: true,
     rotulo: 'Cardápio',
     icone: 'cardapio',
     sub: [
@@ -49,9 +50,8 @@ const MENU_LOJA = [
     rotulo: 'Configurações',
     icone: 'config',
     sub: [
-      { para: '/admin/configuracoes/atendimento', rotulo: 'Atendimento' },
-      { para: '/admin/configuracoes/horarios', rotulo: 'Horários' },
-      { para: '/admin/configuracoes/delivery', rotulo: 'Delivery' },
+      { para: '/admin/configuracoes/funcionamento', rotulo: 'Funcionamento' },
+      { para: '/admin/configuracoes/entrega', rotulo: 'Entrega' },
       { para: '/admin/configuracoes/loja', rotulo: 'Loja' },
     ],
   },
@@ -83,7 +83,7 @@ function guardarTelaCheia(valor) {
 const MENU_PLATAFORMA = [{ para: '/admin', fim: true, rotulo: 'Plataforma', icone: 'painel' }]
 
 // No celular: duas ações de cada lado do botão central de novo pedido.
-// Delivery e Horários ficam dentro de Configurações, no menu "Mais".
+// Configurações (Funcionamento, Entrega e Loja) ficam no menu "Mais".
 const MENU_MOBILE = [
   { para: '/admin', fim: true, rotulo: 'Painel', icone: 'painel' },
   { para: '/admin/pedidos', rotulo: 'Pedidos', icone: 'pedidos' },
@@ -801,14 +801,23 @@ export default function CascaPainel() {
         <p className="casca__rotulo">Menu</p>
 
         <nav className="casca__menu" aria-label="Menu do painel">
-          {menu.map((item) => (
+          {menu.map((item) => {
+            // O submenu só abre na seção em que o lojista está: é assim no
+            // Figma (cardápio aberto em Cardápio, configurações aberto em
+            // Configurações) e evita a lateral virar uma lista de 8 itens.
+            const secaoAberta =
+              Boolean(item.sub) &&
+              (localizacao.pathname === item.para ||
+                localizacao.pathname.startsWith(`${item.para}/`))
+
+            return (
             <Fragment key={item.para}>
               <NavLink
                 to={item.para}
                 end={item.fim}
                 className={(estado) => {
-                  // Grupo aberto por causa do filho: o pai não fica laranja
-                  // (quem está na tela é o subitem), só clareia.
+                  // Dentro de um grupo com submenu aberto o pai fica laranja,
+                  // como no Figma, mesmo quando quem está ativo é o filho.
                   const noGrupo =
                     !estado.isActive &&
                     item.sub?.some((filho) => localizacao.pathname.startsWith(filho.para))
@@ -837,7 +846,7 @@ export default function CascaPainel() {
                 )}
               </NavLink>
 
-              {item.sub && (
+              {secaoAberta && (
                 <div className="casca__submenu">
                   {item.sub.map((filho) =>
                     filho.desabilitado ? (
@@ -859,7 +868,8 @@ export default function CascaPainel() {
                 </div>
               )}
             </Fragment>
-          ))}
+            )
+          })}
         </nav>
 
         <div className="casca__lateral-rodape">
@@ -1044,10 +1054,15 @@ export default function CascaPainel() {
           ))}
 
           <button
-            className={`casca__item casca__item--mais ${menuMais ? 'casca__item--ativo' : ''}`}
+            className={`casca__item casca__item--mais ${
+              menuMais || localizacao.pathname.startsWith('/admin/configuracoes')
+                ? 'casca__item--ativo'
+                : ''
+            }`}
             type="button"
             onClick={() => setMenuMais((aberto) => !aberto)}
             aria-expanded={menuMais}
+            aria-current={localizacao.pathname.startsWith('/admin/configuracoes') ? 'page' : undefined}
           >
             <Icone nome="mais" />
             <span>Mais</span>
@@ -1078,7 +1093,7 @@ export default function CascaPainel() {
             </div>
 
             <NavLink
-              to="/admin/configuracoes/atendimento"
+              to="/admin/configuracoes/funcionamento"
               className="casca__mais-item"
               onClick={() => setMenuMais(false)}
             >

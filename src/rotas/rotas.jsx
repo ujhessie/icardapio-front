@@ -22,7 +22,7 @@ import RotaProtegida from './RotaProtegida.jsx'
  * Tabela de rotas do front.
  * Público: /, /cadastro, /admin/login e /:slug (cardápio da loja)
  * Painel:  /admin, /admin/pedidos (gerenciar e todos), /admin/cardapio,
- *          /admin/configuracoes (abas atendimento, horarios, delivery e loja)
+ *          /admin/configuracoes (funcionamento, entrega e loja)
  *
  * O painel é uma rota-mãe com a casca (barra lateral / barra inferior) e as
  * páginas entram no Outlet dela — assim a moldura é uma só.
@@ -119,23 +119,24 @@ export default function Rotas() {
           }
         />
 
-        {/* Delivery agora é aba de Configurações; o endereço antigo redireciona. */}
+        {/* Delivery agora é a aba Entrega de Configurações; o endereço antigo redireciona. */}
         <Route
           path="delivery"
-          element={<Navigate to="/admin/configuracoes/delivery" replace />}
+          element={<Navigate to="/admin/configuracoes/entrega" replace />}
         />
 
         {/*
-         * Configurações: uma rota por seção, com atalho na lateral. Não existe
-         * tela própria de Configurações — o endereço cai na primeira.
+         * Configurações: uma rota por aba (Funcionamento, Entrega e Loja), com
+         * atalho na lateral. Não existe tela própria de Configurações — o
+         * endereço cai em Funcionamento.
          */}
         <Route
           path="configuracoes"
-          element={<Navigate to="/admin/configuracoes/atendimento" replace />}
+          element={<Navigate to="/admin/configuracoes/funcionamento" replace />}
         />
 
         <Route
-          path="configuracoes/atendimento"
+          path="configuracoes/funcionamento"
           element={
             <RotaDaLoja>
               <Configuracoes />
@@ -144,7 +145,7 @@ export default function Rotas() {
         />
 
         <Route
-          path="configuracoes/horarios"
+          path="configuracoes/entrega"
           element={
             <RotaDaLoja>
               <Configuracoes />
@@ -161,19 +162,25 @@ export default function Rotas() {
           }
         />
 
+        {/* Endereços antigos: continuam valendo e caem na aba correspondente. */}
         <Route
-          path="configuracoes/delivery"
-          element={
-            <RotaDaLoja>
-              <Configuracoes />
-            </RotaDaLoja>
-          }
+          path="configuracoes/atendimento"
+          element={<Navigate to="/admin/configuracoes/funcionamento" replace />}
         />
 
-        {/* Endereço antigo de Horários: continua valendo e cai na aba. */}
+        <Route
+          path="configuracoes/horarios"
+          element={<Navigate to="/admin/configuracoes/funcionamento" replace />}
+        />
+
+        <Route
+          path="configuracoes/delivery"
+          element={<Navigate to="/admin/configuracoes/entrega" replace />}
+        />
+
         <Route
           path="horarios"
-          element={<Navigate to="/admin/configuracoes/horarios" replace />}
+          element={<Navigate to="/admin/configuracoes/funcionamento" replace />}
         />
       </Route>
 
