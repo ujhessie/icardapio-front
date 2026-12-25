@@ -5,7 +5,13 @@ import GavetaCarrinho from '../../componentes/publico/GavetaCarrinho.jsx'
 import ModalProduto from '../../componentes/publico/ModalProduto.jsx'
 import { useCarrinho } from '../../contextos/CarrinhoContexto.jsx'
 import { useLoja } from '../../contextos/LojaContexto.jsx'
+import useRevelar from '../../hooks/useRevelar.js'
 import { formatarDinheiro, precoEfetivo } from '../../utils/dinheiro.js'
+
+// A cascata dos cards para no sétimo item: a última fileira não pode demorar
+// meio segundo a mais só porque a categoria é grande.
+const MAXIMO_ATRASOS = 6
+const PASSO_DO_ATRASO = 55
 
 /*
  * Busca do cardápio.
@@ -47,14 +53,17 @@ function filtrarCategorias(categorias, termo) {
  * imagem pela inicial da loja em vez de deixar um quadrado quebrado. Cada card
  * guarda o próprio estado — um item sem foto não afeta os outros.
  */
-function CartaoProduto({ produto, podePedir, onAbrir, onAdicionar }) {
+function CartaoProduto({ produto, podePedir, atraso = 0, onAbrir, onAdicionar }) {
   const [fotoFalhou, setFotoFalhou] = useState(false)
   const temFoto = Boolean(produto.imagem) && !fotoFalhou
   const preco = precoEfetivo(produto)
   const temPromocao = preco < produto.preco
 
   return (
-    <article className="loja__produto">
+    <article
+      className="loja__produto"
+      style={{ '--loja-atraso': `${Math.min(atraso, MAXIMO_ATRASOS) * PASSO_DO_ATRASO}ms` }}
+    >
       <button
         className="loja__produto-abrir"
         type="button"
@@ -113,6 +122,42 @@ function CartaoProduto({ produto, podePedir, onAbrir, onAdicionar }) {
         </button>
       </div>
     </article>
+  )
+}
+
+/*
+ * Uma seção do cardápio: título + grade de produtos.
+ *
+ * O bloco só se revela quando entra na tela. Antes disso o título e os cards
+ * estão invisíveis, mas continuam ocupando o lugar de sempre — o layout não
+ * pula e a barra de categorias mede a posição certa. Quando a seção aparece,
+ * o título sobe primeiro e os cards vêm em cascata curta.
+ */
+function SecaoCategoria({ categoria, podePedir, onAbrir, onAdicionar }) {
+  const [ref, visivel] = useRevelar()
+
+  return (
+    <section
+      ref={ref}
+      id={`categoria-${categoria._id}`}
+      data-categoria={categoria._id}
+      className={`loja__secao ${visivel ? 'loja__secao--visivel' : ''}`}
+    >
+      <h2 className="loja__secao-titulo">{categoria.nome}</h2>
+
+      <div className="loja__produtos">
+        {categoria.produtos.map((produto, indice) => (
+          <CartaoProduto
+            key={produto._id}
+            produto={produto}
+            podePedir={podePedir}
+            atraso={indice}
+            onAbrir={() => onAbrir(produto)}
+            onAdicionar={() => onAdicionar(produto)}
+          />
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -320,7 +365,7 @@ export default function CardapioLoja() {
                   </p>
                 ) : (
                   <div className="loja__categorias-lista">
-                    {categorias.map((categoria) => {
+                    {categorias.map((categoria, indice) => {
                       const ativa = categoriaAtiva === categoria._id
 
                       return (
@@ -330,6 +375,9 @@ export default function CardapioLoja() {
                             ativa ? 'loja__categoria-link--ativa' : ''
                           }`}
                           href={`#categoria-${categoria._id}`}
+                          style={{
+                            '--loja-atraso': `${140 + Math.min(indice, 8) * 40}ms`,
+                          }}
                           aria-current={ativa ? 'true' : undefined}
                           onClick={(evento) => irParaCategoria(evento, categoria._id)}
                         >
@@ -349,26 +397,13 @@ export default function CardapioLoja() {
             )}
 
             {categoriasVisiveis.map((categoria) => (
-              <section
+              <SecaoCategoria
                 key={categoria._id}
-                id={`categoria-${categoria._id}`}
-                data-categoria={categoria._id}
-                className="loja__secao"
-              >
-                <h2 className="loja__secao-titulo">{categoria.nome}</h2>
-
-                <div className="loja__produtos">
-                  {categoria.produtos.map((produto) => (
-                    <CartaoProduto
-                      key={produto._id}
-                      produto={produto}
-                      podePedir={status.aberto}
-                      onAbrir={() => setProdutoAberto(produto)}
-                      onAdicionar={() => adicionar(produto)}
-                    />
-                  ))}
-                </div>
-              </section>
+                categoria={categoria}
+                podePedir={status.aberto}
+                onAbrir={setProdutoAberto}
+                onAdicionar={adicionar}
+              />
             ))}
           </>
         )}

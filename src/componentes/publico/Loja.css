@@ -2639,6 +2639,100 @@
   color: var(--loja-texto);
 }
 
+/* ---------- Entrada dos elementos do cardápio ---------- */
+
+/*
+ * A página abre em camadas: header e capa surgem primeiro, depois a busca, as
+ * pílulas de categoria (em cascata) e, conforme a rolagem desce, cada seção
+ * sobe com seus cards. Só `opacity` e `transform` entram na animação — nada
+ * mexe no layout, então a barra de categorias e o scroll não pulam.
+ *
+ * O preenchimento é sempre `backwards`: o estado escondido vale durante o
+ * atraso e some quando a animação termina, devolvendo o elemento às regras
+ * normais (inclusive o hover do card, que também usa transform).
+ */
+@keyframes loja-surgir {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loja-subir {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes loja-barra-subir {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.loja__topo {
+  animation: loja-surgir 0.4s ease-out backwards;
+}
+
+.loja__capa {
+  animation: loja-surgir 0.55s ease-out backwards;
+}
+
+.loja__faixa-aviso {
+  animation: loja-subir 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s backwards;
+}
+
+.loja__conteudo > .loja__busca,
+.loja__conteudo > .loja__aviso,
+.loja__conteudo > .loja__vazio {
+  animation: loja-subir 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards;
+}
+
+.loja__categorias {
+  animation: loja-surgir 0.4s ease-out 0.12s backwards;
+}
+
+.loja__categoria-link {
+  animation: loja-subir 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) var(--loja-atraso, 0ms) backwards;
+}
+
+/*
+ * Seção ainda fora da tela: título e cards ficam só transparentes, ocupando o
+ * mesmo espaço. Quando a seção cruza a viewport, o hook troca a classe e as
+ * animações rodam; os cards entram em cascata pelo --loja-atraso de cada um.
+ */
+.loja__secao:not(.loja__secao--visivel) .loja__secao-titulo,
+.loja__secao:not(.loja__secao--visivel) .loja__produto {
+  opacity: 0;
+}
+
+.loja__secao--visivel .loja__secao-titulo {
+  animation: loja-subir 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.loja__secao--visivel .loja__produto {
+  animation: loja-subir 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--loja-atraso, 0ms) backwards;
+}
+
+.loja__barra-carrinho {
+  animation: loja-barra-subir 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
 /* ---------- Responsivo ---------- */
 
 @media (max-width: 900px) {
@@ -2959,8 +3053,33 @@
   .loja__carrinho,
   .loja__modal-fundo,
   .loja__menu-fundo,
-  .loja__menu-painel {
+  .loja__menu-painel,
+  .loja__topo,
+  .loja__capa,
+  .loja__faixa-aviso,
+  .loja__conteudo > .loja__busca,
+  .loja__conteudo > .loja__aviso,
+  .loja__conteudo > .loja__vazio,
+  .loja__categorias,
+  .loja__categoria-link,
+  .loja__secao--visivel .loja__secao-titulo,
+  .loja__secao--visivel .loja__produto,
+  .loja__barra-carrinho {
     animation: none;
+  }
+
+  /* Sem movimento, nada fica esperando entrar na tela. */
+  .loja__secao:not(.loja__secao--visivel) .loja__secao-titulo,
+  .loja__secao:not(.loja__secao--visivel) .loja__produto {
+    opacity: 1;
+  }
+}
+
+/* Impressão não rola a tela: o cardápio inteiro sai no papel. */
+@media print {
+  .loja__secao:not(.loja__secao--visivel) .loja__secao-titulo,
+  .loja__secao:not(.loja__secao--visivel) .loja__produto {
+    opacity: 1;
   }
 }
 
