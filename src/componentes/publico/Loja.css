@@ -808,61 +808,87 @@
 
 .loja__secao {
   margin-top: 34px;
+  /* O Figma desenha o título 4px abaixo do topo da seção (cabeçalho de 74px). */
+  padding-top: 4px;
   /* Âncora não pode esconder o título atrás da barra fixa. */
   scroll-margin-top: 84px;
 }
 
 /*
- * Título de seção: barrinha na cor da loja, nome e a régua até o fim da
- * coluna — o mesmo desenho da referência, sem caixa em volta.
+ * Cabeçalho da categoria como no Figma: barrinha na cor da loja, nome em
+ * SemiBold, régua até o fim da coluna e, quando o lojista escreveu, a
+ * descrição logo abaixo.
  */
 .loja__secao-titulo {
   display: flex;
   align-items: center;
-  gap: 12px;
   font-family: var(--loja-display);
-  font-size: 23px;
-  font-weight: 400;
-  line-height: 1.2;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 32px;
   letter-spacing: 0;
-  margin-bottom: 18px;
+  color: var(--loja-texto);
+  margin-bottom: 8px;
 }
 
 .loja__secao-titulo::before {
   content: '';
-  width: 5px;
-  height: 21px;
-  border-radius: 3px;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
   flex-shrink: 0;
+  margin-right: 14px;
   background: var(--loja-cor);
 }
 
 .loja__secao-titulo::after {
   content: '';
   flex: 1;
+  min-width: 12px;
   height: 1px;
+  margin-left: 16px;
   background: var(--loja-borda);
 }
 
+.loja__secao-desc {
+  max-width: 100%;
+  /* 8px até a régua invisível que fecha o cabeçalho de 74px do Figma. */
+  margin: 0 0 8px;
+  color: var(--loja-fraco);
+  font-size: 14px;
+  line-height: 22px;
+}
+
 /*
- * Colunas automáticas: entram quantas couberem com pelo menos 340px cada. Na
- * coluna de 1080px dão três; perto de 1000px dão duas — sem o pulo seco que
- * tinha antes entre 2 e 3 colunas. Uma coluna só no celular (ver @media).
+ * Grade do cardápio: 3 colunas na coluna de 1080px (cards de 348px com 18px
+ * entre eles), 2 no tablet e 1 no celular — as mesmas medidas do Figma.
  */
 .loja__produtos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 16px;
+  gap: 16px 18px;
+  /* 26px depois da descrição = 18px depois do cabeçalho de 74px do Figma. */
+  margin-top: 26px;
 }
 
+/*
+ * Card do produto (Figma, "Cardápio público — refinado"):
+ * foto 116px à esquerda; à direita, nome, selo, descrição e o preço no
+ * rodapé da coluna de texto; o "+" fica no canto inferior direito.
+ * Altura mínima 140px (11 + borda 1 + foto 116 + borda 1 + 11); o padding
+ * interno de 11px soma 1px da borda e deixa foto e botão a 12px da borda,
+ * como no Figma. Se o nome crescer, o card cresce.
+ */
 .loja__produto {
+  position: relative;
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: stretch;
+  min-height: 140px;
   background: var(--loja-superficie);
   border: 1px solid var(--loja-borda);
   border-radius: 18px;
-  padding: 12px;
+  padding: 11px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
@@ -875,7 +901,8 @@
 /* O "abrir" é um botão de verdade: teclado e leitor de tela funcionam igual. */
 .loja__produto-abrir {
   display: flex;
-  gap: 14px;
+  gap: 12px;
+  align-items: stretch;
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -888,11 +915,10 @@
 }
 
 .loja__produto-foto {
-  width: 104px;
-  height: 104px;
+  width: 116px;
+  height: 116px;
   border-radius: 14px;
   flex-shrink: 0;
-  align-self: flex-start;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -916,50 +942,68 @@
   display: block;
 }
 
+/* Coluna da direita: texto em cima, preço colado no rodapé. */
+.loja__produto-conteudo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
 .loja__produto-texto {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  flex: 1;
+  align-items: flex-start;
+  gap: 3px;
   min-width: 0;
-  padding: 2px 0;
 }
 
 .loja__produto-nome {
-  font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
   letter-spacing: 0;
+  color: var(--loja-texto);
 }
 
 .loja__produto-desc {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--loja-fraco);
-  line-height: 1.5;
+  line-height: 17px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+/* Com o selo no meio, a descrição ganha 1px para ficar nos 4px do Figma. */
+.loja__selo-destaque + .loja__produto-desc {
+  margin-top: 1px;
+}
+
+/*
+ * Preço no rodapé da coluna de texto. A margem inferior de 9px coloca a linha
+ * de 20px em y=99 (a mesma altura do centro do "+" de 38px, que vai de 90 a
+ * 128). O preço atual reserva 72px como no Figma, então o antigo começa
+ * sempre 80px depois do início do atual.
+ */
 .loja__produto-preco {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  margin-bottom: 9px;
   font-family: var(--fonte);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 20px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--loja-cor-texto);
 }
 
-.loja__produto-acoes {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  flex-shrink: 0;
-  padding: 2px 0;
+.loja__produto-preco-atual {
+  min-width: 72px;
 }
 
 .loja__preco {
@@ -971,20 +1015,28 @@
 }
 
 /*
- * O "+" é o único ponto sólido do card: ação rápida, alvo grande de dedo e o
- * preço logo acima já diz quanto custa. O corpo do card (foto, nome, descrição)
- * abre a ficha completa, onde ficam quantidade e observação.
+ * O "+" flutua no canto inferior direito do card, como no Figma: a coluna de
+ * texto usa a largura inteira até a borda direita (nome e descrição podem
+ * passar por baixo do botão, que só existe na altura do rodapé).
+ *
+ * É o único ponto sólido do card: ação rápida, alvo grande de dedo e o preço
+ * logo ao lado já diz quanto custa. O corpo do card (foto, nome, selo,
+ * descrição e preço) abre a ficha completa, onde ficam quantidade e observação.
  */
 .loja__adicionar {
+  position: absolute;
+  right: 11px;
+  bottom: 11px;
   width: 38px;
   height: 38px;
   display: grid;
   place-items: center;
-  padding: 0 0 2px;
+  padding: 0;
   background: var(--loja-cor);
   color: #fff;
   border: 0;
   border-radius: 999px;
+  font-family: var(--fonte);
   font-size: 24px;
   font-weight: 500;
   line-height: 1;
@@ -2717,11 +2769,13 @@
  * animações rodam; os cards entram em cascata pelo --loja-atraso de cada um.
  */
 .loja__secao:not(.loja__secao--visivel) .loja__secao-titulo,
+.loja__secao:not(.loja__secao--visivel) .loja__secao-desc,
 .loja__secao:not(.loja__secao--visivel) .loja__produto {
   opacity: 0;
 }
 
-.loja__secao--visivel .loja__secao-titulo {
+.loja__secao--visivel .loja__secao-titulo,
+.loja__secao--visivel .loja__secao-desc {
   animation: loja-subir 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
@@ -2734,6 +2788,13 @@
 }
 
 /* ---------- Responsivo ---------- */
+
+/* Tablet: duas colunas de 356px na área útil de 728px, 16px entre elas. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .loja__produtos {
+    gap: 16px;
+  }
+}
 
 @media (max-width: 900px) {
   /* Duas colunas: marca ocupa a linha de cima, endereço e horário dividem a de baixo. */
@@ -2792,11 +2853,35 @@
 
   .loja__secao {
     margin-top: 26px;
+    padding-top: 0;
     scroll-margin-top: 74px;
+  }
+
+  .loja__secao-titulo {
+    font-size: 22px;
+    line-height: 28px;
+    margin-bottom: 3px;
+  }
+
+  .loja__secao-titulo::before {
+    height: 22px;
+    margin-right: 10px;
+  }
+
+  .loja__secao-titulo::after {
+    margin-left: 14px;
+  }
+
+  .loja__secao-desc {
+    font-size: 13.5px;
+    line-height: 20px;
+    margin-bottom: 0;
   }
 
   .loja__produtos {
     grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 22px;
   }
 
   .loja__checkout,
@@ -2886,13 +2971,11 @@
   }
 
   .loja__produto {
-    padding: 10px;
-    gap: 10px;
     border-radius: 16px;
   }
 
-  .loja__produto-abrir {
-    gap: 11px;
+  .loja__produto-foto {
+    border-radius: 12px;
   }
 
   .loja__cartao {
@@ -2925,28 +3008,8 @@
     padding: 20px 16px 32px;
   }
 
-  .loja__produto-foto {
-    width: 84px;
-    height: 84px;
-    font-size: 27px;
-  }
-
-  .loja__produto-nome {
-    font-size: 15.5px;
-  }
-
-  .loja__produto-preco {
-    font-size: 14.5px;
-  }
-
   .loja__adicionar {
-    width: 38px;
-    height: 38px;
     font-size: 23px;
-  }
-
-  .loja__secao-titulo {
-    font-size: 19px;
   }
 
   .loja__barra-carrinho {
@@ -3063,6 +3126,7 @@
   .loja__categorias,
   .loja__categoria-link,
   .loja__secao--visivel .loja__secao-titulo,
+  .loja__secao--visivel .loja__secao-desc,
   .loja__secao--visivel .loja__produto,
   .loja__barra-carrinho {
     animation: none;
@@ -3070,6 +3134,7 @@
 
   /* Sem movimento, nada fica esperando entrar na tela. */
   .loja__secao:not(.loja__secao--visivel) .loja__secao-titulo,
+  .loja__secao:not(.loja__secao--visivel) .loja__secao-desc,
   .loja__secao:not(.loja__secao--visivel) .loja__produto {
     opacity: 1;
   }
@@ -3078,6 +3143,7 @@
 /* Impressão não rola a tela: o cardápio inteiro sai no papel. */
 @media print {
   .loja__secao:not(.loja__secao--visivel) .loja__secao-titulo,
+  .loja__secao:not(.loja__secao--visivel) .loja__secao-desc,
   .loja__secao:not(.loja__secao--visivel) .loja__produto {
     opacity: 1;
   }
@@ -3085,12 +3151,13 @@
 
 /* ---------- Promoção e destaque no cardápio público ---------- */
 
+/* Selo "Em destaque" do Figma: pílula de 18px, estrela 10px, texto 10px. */
 .loja__selo-destaque {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 4px;
-  padding: 2px 7px 2px 6px;
+  gap: 3px;
+  padding: 2px 4px 2px 6px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--loja-cor) 13%, #fff);
   color: var(--loja-cor-texto);
@@ -3104,22 +3171,13 @@
   margin-top: 6px;
 }
 
-.loja__produto-preco {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.2;
-}
-
+/* Preço antigo ao lado do atual ("R$ 29,90  R$ 35,00"), riscado e menor. */
 .loja__produto-preco-antigo {
   color: var(--loja-fraco);
   font-size: 11px;
   font-weight: 500;
+  line-height: 14px;
   text-decoration: line-through;
-}
-
-.loja__produto-preco-promo {
-  color: var(--loja-cor-texto);
 }
 
 .loja__modal-total {

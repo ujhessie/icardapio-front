@@ -83,44 +83,43 @@ function CartaoProduto({ produto, podePedir, atraso = 0, onAbrir, onAdicionar })
           )}
         </span>
 
-        <span className="loja__produto-texto">
-          <span className="loja__produto-nome">{produto.nome}</span>
+        <span className="loja__produto-conteudo">
+          <span className="loja__produto-texto">
+            <span className="loja__produto-nome">{produto.nome}</span>
 
-          {produto.destaque && (
-            <span className="loja__selo-destaque">
-              <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true">
-                <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z" />
-              </svg>
-              Em destaque
-            </span>
-          )}
+            {produto.destaque && (
+              <span className="loja__selo-destaque">
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true">
+                  <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z" />
+                </svg>
+                Em destaque
+              </span>
+            )}
 
-          {produto.descricao && (
-            <span className="loja__produto-desc">{produto.descricao}</span>
-          )}
+            {produto.descricao && (
+              <span className="loja__produto-desc">{produto.descricao}</span>
+            )}
+          </span>
+
+          {/* Preço no rodapé da coluna de texto, como no Figma: atual primeiro, antigo ao lado. */}
+          <span className="loja__produto-preco">
+            <span className="loja__produto-preco-atual">{formatarDinheiro(preco)}</span>
+            {temPromocao && (
+              <s className="loja__produto-preco-antigo">{formatarDinheiro(produto.preco)}</s>
+            )}
+          </span>
         </span>
       </button>
 
-      <div className="loja__produto-acoes">
-        <span className="loja__produto-preco">
-          {temPromocao && (
-            <s className="loja__produto-preco-antigo">{formatarDinheiro(produto.preco)}</s>
-          )}
-          <span className={temPromocao ? 'loja__produto-preco-promo' : undefined}>
-            {formatarDinheiro(preco)}
-          </span>
-        </span>
-
-        <button
-          className="loja__adicionar"
-          type="button"
-          onClick={onAdicionar}
-          disabled={!podePedir}
-          aria-label={`Adicionar ${produto.nome} ao carrinho`}
-        >
-          +
-        </button>
-      </div>
+      <button
+        className="loja__adicionar"
+        type="button"
+        onClick={onAdicionar}
+        disabled={!podePedir}
+        aria-label={`Adicionar ${produto.nome} ao carrinho`}
+      >
+        +
+      </button>
     </article>
   )
 }
@@ -144,6 +143,10 @@ function SecaoCategoria({ categoria, podePedir, onAbrir, onAdicionar }) {
       className={`loja__secao ${visivel ? 'loja__secao--visivel' : ''}`}
     >
       <h2 className="loja__secao-titulo">{categoria.nome}</h2>
+
+      {categoria.descricao && (
+        <p className="loja__secao-desc">{categoria.descricao}</p>
+      )}
 
       <div className="loja__produtos">
         {categoria.produtos.map((produto, indice) => (
