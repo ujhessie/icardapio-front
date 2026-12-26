@@ -5,6 +5,7 @@ import { useLoja } from '../../contextos/LojaContexto.jsx'
 import { publico } from '../../servicos/publico.js'
 import { guardarDadosCliente, lerDadosCliente } from '../../utils/dadosCliente.js'
 import { formatarDinheiro, paraCentavos } from '../../utils/dinheiro.js'
+import { editarTelefone, formatarTelefone } from '../../utils/telefone.js'
 import { lerCodigoBalcao } from '../../utils/balcao.js'
 import { guardarMeuPedido } from '../../utils/meusPedidos.js'
 
@@ -73,6 +74,8 @@ export default function Checkout() {
     return {
       ...FORMULARIO_VAZIO,
       ...salvos,
+      // Telefone salvo por versão antiga pode estar sem máscara.
+      telefone: formatarTelefone(salvos.telefone),
       bairroId: bairroSalvo,
       tipo:
         balcaoLiberado && (bairros.length === 0 || salvos.tipo === 'balcao')
@@ -124,19 +127,39 @@ export default function Checkout() {
     ? Math.min(...bairros.map((item) => item.taxaEntrega))
     : null
 
+  function limparErroCampo(campo) {
+    setErrosCampos((atual) => {
+      if (!atual[campo]) return atual
+
+      const proximo = { ...atual }
+      delete proximo[campo]
+      return proximo
+    })
+  }
+
   function alterar(campo) {
     return (evento) => {
-      const valor = evento.target.value
-
-      setFormulario((atual) => ({ ...atual, [campo]: valor }))
-      setErrosCampos((atual) => {
-        if (!atual[campo]) return atual
-
-        const proximo = { ...atual }
-        delete proximo[campo]
-        return proximo
-      })
+      setFormulario((atual) => ({ ...atual, [campo]: evento.target.value }))
+      limparErroCampo(campo)
     }
+  }
+
+  function alterarTelefone(evento) {
+    const campo = evento.target
+    const { valor, cursor } = editarTelefone(
+      formulario.telefone,
+      campo.value,
+      campo.selectionStart,
+      evento.nativeEvent.inputType,
+    )
+
+    // Input controlado: quando a tecla só acrescenta algo que a máscara
+    // descarta, o estado não muda e o DOM precisa voltar ao valor formatado.
+    if (campo.value !== valor) campo.value = valor
+    campo.setSelectionRange(cursor, cursor)
+
+    setFormulario((atual) => ({ ...atual, telefone: valor }))
+    limparErroCampo('telefone')
   }
 
   function alterarTipo(tipo) {
@@ -375,7 +398,7 @@ export default function Checkout() {
                   type="tel"
                   inputMode="tel"
                   value={formulario.telefone}
-                  onChange={alterar('telefone')}
+                  onChange={alterarTelefone}
                   autoComplete="tel"
                   placeholder="(11) 99999-9999"
                   aria-invalid={errosCampos.telefone ? 'true' : undefined}
