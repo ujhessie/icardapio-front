@@ -224,11 +224,12 @@ function lerConhecidos() {
   }
 }
 
-// Alerta de pedido novo: 5 toques, um a cada 3,5 s, e 8 s de silêncio antes de
-// a rajada recomeçar. A pausa existe para o alerta insistir sem virar sirene.
-const VEZES_DO_ALERTA = 5
-const INTERVALO_DO_ALERTA_S = 3.5
-const PAUSA_ENTRE_RAJADAS_S = 8
+// Alerta de pedido novo: 3 toques, um a cada 3,0 s, e 16 s de silêncio antes
+// de a rajada recomeçar. Menos badaladas e uma pausa maior: o alerta continua
+// insistindo sem virar sirene.
+const VEZES_DO_ALERTA = 3
+const INTERVALO_DO_ALERTA_S = 3
+const PAUSA_ENTRE_RAJADAS_S = 16
 
 export default function CascaPainel() {
   const { usuario, sair } = useAuth()
@@ -504,7 +505,7 @@ export default function CascaPainel() {
   }
 
   /*
-   * Rajada de alerta: 5 toques, um a cada 3,5 s (0 s a 14 s). Terminada a
+   * Rajada de alerta: 3 toques, um a cada 3,0 s (0 s a 6 s). Terminada a
    * rajada, espera a pausa e repete — o pedido continua sem dono.
    *
    * Toca em qualquer tela do painel, inclusive no quadro de pedidos: é ali que

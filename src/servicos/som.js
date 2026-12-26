@@ -110,34 +110,76 @@ function vibrar(padrao) {
   }
 }
 
-// Parciais de um metal: fundamental forte, oitava e quinta bem mais fracas.
-// É o que dá o "brilho" de sininho em vez de um bipe de micro-ondas.
+/*
+ * Saída do sino: um compressor segura os picos e o ganho final entrega o
+ * alarme no maior volume seguro. O pico renderizado fica em ~0,94 (-0,5 dBFS),
+ * contra ~0,47 do sino antigo; acima de 1,0 o alto-falante distorce.
+ */
+const SAIDA = {
+  threshold: -16,
+  knee: 20,
+  ratio: 3,
+  attack: 0.006,
+  release: 0.3,
+  ganho: 1.2038, // calibrado no OfflineAudioContext: pico renderizado em 0,94
+}
+
+let saida = null
+
+function obterSaida(ctx) {
+  if (saida && saida.ctx === ctx) return saida.no
+
+  const compressor = ctx.createDynamicsCompressor()
+
+  compressor.threshold.value = SAIDA.threshold
+  compressor.knee.value = SAIDA.knee
+  compressor.ratio.value = SAIDA.ratio
+  compressor.attack.value = SAIDA.attack
+  compressor.release.value = SAIDA.release
+
+  const ganho = ctx.createGain()
+
+  ganho.gain.value = SAIDA.ganho
+
+  compressor.connect(ganho).connect(ctx.destination)
+
+  saida = { ctx, no: compressor }
+
+  return compressor
+}
+
+// Parciais de um sino de cristal: a fundamental domina, e os harmônicos de 2 e
+// 3 kHz ficam bem mais fracos e morrem antes dela. Antes eram 0,32 e 0,13
+// sustentados por toda a nota — era isso que dava o brilho metálico e cansava
+// o ouvido sem precisar de mais volume.
 const PARCIAIS = [
-  { multiplicador: 1, volume: 1 },
-  { multiplicador: 2.01, volume: 0.32 },
-  { multiplicador: 3.03, volume: 0.13 },
+  { multiplicador: 1, volume: 1, decaimento: 1 },
+  { multiplicador: 2.01, volume: 0.12, decaimento: 0.45 },
+  { multiplicador: 3.03, volume: 0.03, decaimento: 0.28 },
 ]
 
-function tocarNota(ctx, frequencia, quando, duracao, volume, grupo) {
+function tocarNota(ctx, destino, frequencia, quando, duracao, volume, ataque, grupo) {
   for (const parcial of PARCIAIS) {
+    const duracaoParcial = duracao * parcial.decaimento
     const oscilador = ctx.createOscillator()
     const ganho = ctx.createGain()
 
     oscilador.type = 'sine'
     oscilador.frequency.value = frequencia * parcial.multiplicador
 
-    // Ataque curtinho + queda exponencial: é isso que soa como sino, e não
-    // como tom contínuo.
+    // Ataque macio + queda exponencial: é isso que soa como sino, e não como
+    // tom contínuo. O harmônico, mais curto que a fundamental, dá o brilho
+    // sem a estridência de antes.
     ganho.gain.setValueAtTime(0.0001, quando)
     ganho.gain.exponentialRampToValueAtTime(
       Math.max(0.0001, volume * parcial.volume),
-      quando + 0.006,
+      quando + ataque,
     )
-    ganho.gain.exponentialRampToValueAtTime(0.0001, quando + duracao)
+    ganho.gain.exponentialRampToValueAtTime(0.0001, quando + duracaoParcial)
 
-    oscilador.connect(ganho).connect(ctx.destination)
+    oscilador.connect(ganho).connect(destino)
     oscilador.start(quando)
-    oscilador.stop(quando + duracao + 0.05)
+    oscilador.stop(quando + duracaoParcial + 0.05)
 
     const registro = { oscilador, grupo }
 
@@ -146,16 +188,22 @@ function tocarNota(ctx, frequencia, quando, duracao, volume, grupo) {
   }
 }
 
+// Volume e ataque de cada nota do sino. O volume foi calibrado junto com o
+// ganho da SAIDA para o pico do alarme ficar em ~0,94.
+const VOLUME_DO_SINO = 0.62
+const ATAQUE_DO_SINO = 0.012
+
 /**
- * Agenda uma campainha de duas badaladas ("dim-dom, dim-dooom") no instante
- * dado. Quatro notas em vez de duas: o alerta precisa alcançar quem está no
- * salão, longe do celular, e não só quem já está olhando a tela.
+ * Agenda uma badalada de duas notas ("dim-dom") no instante dado. São as
+ * mesmas notas de antes (B5 → E5), então o alarme continua agudo; o que muda
+ * é a duração maior, o intervalo mais folgado entre elas e o timbre sem o
+ * brilho metálico de antes.
  */
 function agendarSino(ctx, quando, grupo) {
-  tocarNota(ctx, 987.77, quando, 0.9, 0.34, grupo) // B5
-  tocarNota(ctx, 659.25, quando + 0.18, 1.15, 0.32, grupo) // E5
-  tocarNota(ctx, 987.77, quando + 0.92, 0.9, 0.32, grupo) // B5
-  tocarNota(ctx, 659.25, quando + 1.1, 1.5, 0.32, grupo) // E5
+  const destino = obterSaida(ctx)
+
+  tocarNota(ctx, destino, 987.77, quando, 0.95, VOLUME_DO_SINO, ATAQUE_DO_SINO, grupo) // B5
+  tocarNota(ctx, destino, 659.25, quando + 0.2, 1.45, VOLUME_DO_SINO, ATAQUE_DO_SINO, grupo) // E5
 }
 
 /** Ding-dong único, na hora. Usado no teste do botão de som. */
@@ -178,14 +226,14 @@ export function tocarSino() {
 
 /**
  * Alerta de pedido novo: o sino toca `vezes` vezes, com `intervalo` segundos
- * entre uma e outra (padrão: 5 toques a cada 3,5 s).
+ * entre uma e outra (padrão: 3 toques a cada 3,0 s).
  *
  * O agendamento é feito no relógio do próprio áudio, e não em setInterval.
  * Isso importa: aba em segundo plano tem timers estrangulados pelo navegador
  * (chega a 1 min de atraso) e o alerta saía fora de hora — ou não saía. No
  * relógio do áudio os toques já ficam marcados e disparam no tempo certo.
  */
-export function tocarAlerta({ vezes = 5, intervalo = 3.5 } = {}) {
+export function tocarAlerta({ vezes = 3, intervalo = 3.0 } = {}) {
   if (!somLigado()) return
 
   let ctx
@@ -207,7 +255,7 @@ export function tocarAlerta({ vezes = 5, intervalo = 3.5 } = {}) {
   }
 
   // A vibração é uma só no começo da rajada: não dá para agendar no relógio do
-  // áudio, e um celular vibrando 5 vezes seguidas incomoda mais do que avisa.
+  // áudio, e um celular vibrando a cada toque incomoda mais do que avisa.
   vibrar([280, 140, 280])
 }
 
@@ -216,7 +264,7 @@ export function tocarAlerta({ vezes = 5, intervalo = 3.5 } = {}) {
  *
  * O agendamento no relógio do áudio tem um efeito colateral: parar o timer
  * não cala as notas que já estavam marcadas. Sem isto, o lojista aceitava o
- * pedido e o sino continuava tocando por mais dez segundos.
+ * pedido e o sino continuava tocando depois.
  *
  * Só o grupo do alerta para: o toque de confirmação do botão de som continua
  * até o fim.
