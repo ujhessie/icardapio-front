@@ -4,7 +4,7 @@ import { useAuth } from '../../contextos/AuthContexto.jsx'
 import '../../estilos/acesso.css'
 
 export default function Login() {
-  const { usuario, entrar } = useAuth()
+  const { usuario, entrar, avisoSessao } = useAuth()
   const navegar = useNavigate()
 
   const [email, setEmail] = useState('')
@@ -63,7 +63,15 @@ export default function Login() {
           </label>
         </div>
 
-        {erro && <p className="acesso__erro">{erro}</p>}
+        {erro ? (
+          <p className="acesso__erro">{erro}</p>
+        ) : (
+          avisoSessao && (
+            <p className="acesso__aviso" role="status">
+              {avisoSessao}
+            </p>
+          )
+        )}
 
         <button className="botao" type="submit" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}

@@ -134,7 +134,8 @@ export default function Cadastro() {
               value={formulario.senha}
               onChange={alterar('senha')}
               autoComplete="new-password"
-              minLength={6}
+              minLength={8}
+              maxLength={100}
               required
             />
           </label>

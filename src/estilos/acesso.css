@@ -55,6 +55,16 @@
   font-size: 14px;
 }
 
+/* Sessão encerrada não é erro de digitação: aviso em tom quente, sem susto. */
+.acesso__aviso {
+  background: #fdf7e8;
+  border: 1px solid #ecd9a5;
+  color: var(--cor-alerta);
+  border-radius: 8px;
+  padding: var(--esp-2) var(--esp-3);
+  font-size: 14px;
+}
+
 .acesso__rodape {
   font-size: 13px;
   color: var(--cor-texto-fraco);

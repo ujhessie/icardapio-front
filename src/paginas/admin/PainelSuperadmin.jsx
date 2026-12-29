@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import CampoUrl from '../../componentes/comuns/CampoUrl.jsx'
+import DialogoDeslogar from '../../componentes/admin/usuarios/DialogoDeslogar.jsx'
+import ModalUsuario from '../../componentes/admin/usuarios/ModalUsuario.jsx'
+import { useAuth } from '../../contextos/AuthContexto.jsx'
 import { lojas as servicoLojas } from '../../servicos/lojas.js'
 import { superPainel } from '../../servicos/super.js'
 import { formatarSlugDigitado, gerarSlug } from '../../utils/slug.js'
@@ -21,14 +24,43 @@ const FILTROS = [
   { valor: 'suspensa', rotulo: 'Suspensas' },
 ]
 
+const ROTULO_PAPEL = {
+  superadmin: 'Superadmin',
+  dono: 'Dono',
+  atendente: 'Atendente',
+}
+
+function rotuloPapel(papel) {
+  return ROTULO_PAPEL[papel] || papel
+}
+
+function descricaoUsuario(usuario) {
+  const partes = [rotuloPapel(usuario.papel)]
+
+  if (usuario.loja?.nome) {
+    partes.push(usuario.loja.nome)
+  } else if (usuario.papel === 'superadmin') {
+    partes.push('Plataforma')
+  }
+
+  return partes.join(' · ')
+}
+
 export default function PainelSuperadmin() {
+  const { usuario: usuarioAtual, sair } = useAuth()
+
   const [resumo, setResumo] = useState(null)
   const [lojas, setLojas] = useState([])
+  const [usuarios, setUsuarios] = useState([])
   const [filtro, setFiltro] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
   const [processandoId, setProcessandoId] = useState('')
+
+  const [usuarioEditando, setUsuarioEditando] = useState(null)
+  // null | { tipo: 'um', usuario } | { tipo: 'todos' }
+  const [confirmacao, setConfirmacao] = useState(null)
 
   const [formulario, setFormulario] = useState(FORMULARIO_VAZIO)
   const [slugManual, setSlugManual] = useState(false)
@@ -38,13 +70,15 @@ export default function PainelSuperadmin() {
     setCarregando(true)
 
     try {
-      const [dadosResumo, dadosLojas] = await Promise.all([
+      const [dadosResumo, dadosLojas, dadosUsuarios] = await Promise.all([
         superPainel.resumo(),
         servicoLojas.listar(),
+        superPainel.usuarios.listar(),
       ])
 
       setResumo(dadosResumo)
       setLojas(dadosLojas.lojas)
+      setUsuarios(dadosUsuarios.usuarios)
       setErro('')
     } catch (e) {
       setErro(e.message)
@@ -119,6 +153,55 @@ export default function PainelSuperadmin() {
     } finally {
       setEnviando(false)
     }
+  }
+
+  async function salvarUsuario(dados) {
+    const resposta = await superPainel.usuarios.atualizar(usuarioEditando.id, dados)
+
+    setUsuarios((lista) =>
+      lista.map((item) => (item.id === resposta.usuario.id ? resposta.usuario : item)),
+    )
+    setUsuarioEditando(null)
+    setErro('')
+    setAviso(
+      dados.email && dados.senha
+        ? `E-mail e senha de ${resposta.usuario.nome} atualizados.`
+        : dados.email
+          ? `E-mail de ${resposta.usuario.nome} atualizado.`
+          : `Senha de ${resposta.usuario.nome} atualizada.`,
+    )
+  }
+
+  async function confirmarDeslogar() {
+    if (!confirmacao) return
+
+    if (confirmacao.tipo === 'todos') {
+      const { deslogados } = await superPainel.usuarios.deslogarTodos()
+
+      setErro('')
+      setAviso(
+        deslogados === 0
+          ? 'Nenhum outro usuário conectado para deslogar.'
+          : deslogados === 1
+            ? '1 usuário deslogado.'
+            : `${deslogados} usuários deslogados.`,
+      )
+      setConfirmacao(null)
+      return
+    }
+
+    const alvo = confirmacao.usuario
+    await superPainel.usuarios.deslogar(alvo.id)
+    setConfirmacao(null)
+    setErro('')
+
+    // Deslogar a si mesmo: some a sessão daqui e a rota protegida leva ao login.
+    if (alvo.id === usuarioAtual?.id) {
+      sair()
+      return
+    }
+
+    setAviso(`${alvo.nome} foi deslogado. Vai precisar entrar de novo.`)
   }
 
   const pendentes = lojas.filter((loja) => loja.situacao === 'pendente')
@@ -247,6 +330,74 @@ export default function PainelSuperadmin() {
           )}
         </section>
 
+        <section className="painel__secao" id="usuarios">
+          <div className="painel__cabecalho-secao painel__usuarios-topo">
+            <div>
+              <h2 className="painel__subtitulo">Usuários</h2>
+              <p className="painel__ajuda">
+                Edite o e-mail ou a senha de qualquer usuário e encerre sessões abertas.
+              </p>
+            </div>
+
+            <button
+              className="botao botao--secundario"
+              type="button"
+              onClick={() => setConfirmacao({ tipo: 'todos' })}
+            >
+              Deslogar usuários conectados
+            </button>
+          </div>
+
+          {!carregando && usuarios.length === 0 && (
+            <p className="painel__aviso">Nenhum usuário encontrado.</p>
+          )}
+
+          {usuarios.length > 0 && (
+            <ul className="painel__lista">
+              {usuarios.map((usuario) => {
+                const ehProprio = usuario.id === usuarioAtual?.id
+
+                return (
+                  <li key={usuario.id} className="painel__item painel__item--usuario">
+                    <div className="painel__item-texto">
+                      <strong>
+                        {usuario.nome}
+                        {ehProprio && <span className="painel__voce">você</span>}
+                        {!usuario.ativo && (
+                          <span className="etiqueta etiqueta--erro painel__inativo">
+                            inativo
+                          </span>
+                        )}
+                      </strong>
+                      <span className="painel__usuario-email">{usuario.email}</span>
+                      <span className="painel__item-detalhe">
+                        {descricaoUsuario(usuario)}
+                      </span>
+                    </div>
+
+                    <div className="painel__acoes-linha">
+                      <button
+                        className="botao botao--secundario"
+                        type="button"
+                        onClick={() => setUsuarioEditando(usuario)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        className="botao painel__botao-perigo"
+                        type="button"
+                        onClick={() => setConfirmacao({ tipo: 'um', usuario })}
+                      >
+                        Deslogar
+                      </button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+
         <section className="painel__secao">
           <h2 className="painel__subtitulo">Criar loja manualmente</h2>
           <p className="painel__ajuda">
@@ -287,7 +438,8 @@ export default function PainelSuperadmin() {
                 type="password"
                 value={formulario.donoSenha}
                 onChange={alterar('donoSenha')}
-                minLength={6}
+                minLength={8}
+                maxLength={100}
                 required
               />
             </label>
@@ -300,6 +452,40 @@ export default function PainelSuperadmin() {
           </form>
         </section>
       </main>
+
+      {usuarioEditando && (
+        <ModalUsuario
+          usuario={usuarioEditando}
+          subtitulo={descricaoUsuario(usuarioEditando)}
+          aoFechar={() => setUsuarioEditando(null)}
+          aoSalvar={salvarUsuario}
+        />
+      )}
+
+      {confirmacao && (
+        <DialogoDeslogar
+          titulo={
+            confirmacao.tipo === 'todos'
+              ? 'Deslogar usuários conectados?'
+              : `Deslogar ${confirmacao.usuario.nome}?`
+          }
+          texto={
+            confirmacao.tipo === 'todos' ? (
+              'Todos os outros usuários serão desconectados agora, em todas as lojas. Você continua conectado. Quem estiver usando o painel vai precisar entrar de novo.'
+            ) : confirmacao.usuario.id === usuarioAtual?.id ? (
+              'Você vai encerrar a própria sessão e voltar para a tela de login. Para entrar de novo, use seu e-mail e senha.'
+            ) : (
+              <>
+                <strong>{confirmacao.usuario.nome}</strong> precisará entrar de novo com o
+                e-mail e a senha. Pedidos, cardápio e configurações não mudam.
+              </>
+            )
+          }
+          rotuloConfirmar={confirmacao.tipo === 'todos' ? 'Deslogar todos' : 'Deslogar'}
+          aoFechar={() => setConfirmacao(null)}
+          aoConfirmar={confirmarDeslogar}
+        />
+      )}
     </div>
   )
 }
